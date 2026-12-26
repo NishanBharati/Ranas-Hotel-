@@ -74,7 +74,7 @@ export const BookingBar: React.FC = () => {
               id="bb-property"
               value={propertyId}
               onChange={(e) => setPropertyId(e.target.value)}
-              className="w-full min-w-0 bg-transparent text-base sm:text-sm font-medium text-[#1C1C1C] focus:outline-none cursor-pointer min-h-[36px]"
+              className="w-full min-w-0 bg-transparent text-base sm:text-sm font-medium text-[#1C1C1C] focus:outline-none cursor-pointer min-h-[44px]"
             >
               <option value="">{t.bookingBar.anyProperty}</option>
               {publishedProperties.map((p) => (
@@ -104,7 +104,7 @@ export const BookingBar: React.FC = () => {
                   setCheckOut(addDaysLocalIso(next, 2));
                 }
               }}
-              className="w-full min-w-0 bg-transparent text-base sm:text-sm font-medium text-[#1C1C1C] focus:outline-none tabular-nums min-h-[36px]"
+              className="w-full min-w-0 bg-transparent text-base sm:text-sm font-medium text-[#1C1C1C] focus:outline-none tabular-nums min-h-[44px]"
             />
           </div>
 
@@ -121,7 +121,7 @@ export const BookingBar: React.FC = () => {
               min={checkIn ? addDaysLocalIso(checkIn, 1) : addDaysLocalIso(minDate, 1)}
               value={checkOut}
               onChange={(e) => setCheckOut(e.target.value)}
-              className="w-full min-w-0 bg-transparent text-base sm:text-sm font-medium text-[#1C1C1C] focus:outline-none tabular-nums min-h-[36px]"
+              className="w-full min-w-0 bg-transparent text-base sm:text-sm font-medium text-[#1C1C1C] focus:outline-none tabular-nums min-h-[44px]"
             />
           </div>
 
@@ -137,7 +137,7 @@ export const BookingBar: React.FC = () => {
                 type="button"
                 aria-label="Decrease guests"
                 onClick={() => setGuests((g) => Math.max(1, g - 1))}
-                className="w-9 h-9 border border-[#DED6C6] bg-white text-[#1C1C1C] hover:border-[#20382F] flex items-center justify-center text-base cursor-pointer shrink-0"
+                className="w-11 h-11 border border-[#DED6C6] bg-white text-[#1C1C1C] hover:border-[#20382F] flex items-center justify-center text-base cursor-pointer shrink-0"
               >
                 −
               </button>
@@ -148,13 +148,13 @@ export const BookingBar: React.FC = () => {
                 max={16}
                 value={guests}
                 onChange={(e) => setGuests(Math.max(1, Math.min(16, Number(e.target.value) || 1)))}
-                className="w-10 text-center bg-transparent text-base sm:text-sm font-medium text-[#1C1C1C] focus:outline-none tabular-nums"
+                className="w-10 min-h-[44px] text-center bg-transparent text-base sm:text-sm font-medium text-[#1C1C1C] focus:outline-none tabular-nums"
               />
               <button
                 type="button"
                 aria-label="Increase guests"
                 onClick={() => setGuests((g) => Math.min(16, g + 1))}
-                className="w-9 h-9 border border-[#DED6C6] bg-white text-[#1C1C1C] hover:border-[#20382F] flex items-center justify-center text-base cursor-pointer shrink-0"
+                className="w-11 h-11 border border-[#DED6C6] bg-white text-[#1C1C1C] hover:border-[#20382F] flex items-center justify-center text-base cursor-pointer shrink-0"
               >
                 +
               </button>

@@ -26,7 +26,7 @@ export const PrivacyPolicyPage: React.FC = () => {
         <p className="text-sm text-[#5C5850] leading-relaxed">
           Before launching to production with live guest enquiries, replace this demonstration summary with your legal privacy policy covering data collection, retention, third-party booking platforms, analytics consent, and guest contact rights.
         </p>
-        <Link to="/" className="inline-block text-xs uppercase tracking-[0.14em] underline text-[#20382F] pt-4">
+        <Link to="/" className="inline-block text-xs uppercase tracking-[0.14em] underline text-[#20382F] py-4">
           {t.common.backToHome}
         </Link>
       </div>
@@ -61,7 +61,7 @@ export const TermsPage: React.FC = () => {
             Sample accommodation prices, concept images, and local enquiry records presented in this preview do not constitute a binding reservation or commercial offer.
           </p>
         </div>
-        <Link to="/" className="inline-block text-xs uppercase tracking-[0.14em] underline text-[#20382F] pt-4">
+        <Link to="/" className="inline-block text-xs uppercase tracking-[0.14em] underline text-[#20382F] py-4">
           {t.common.backToHome}
         </Link>
       </div>

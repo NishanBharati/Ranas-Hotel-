@@ -1,5 +1,20 @@
 @import "tailwindcss";
 
+/* Phones held sideways: too little height for the stacked layouts */
+@custom-variant short (@media (max-height: 500px));
+
+/* System fonts resized to the web fonts' widths, so text does not re-wrap when those arrive */
+@font-face {
+  font-family: "Cormorant Fallback";
+  src: local("Times New Roman");
+  size-adjust: 96.7%;
+}
+@font-face {
+  font-family: "DM Sans Fallback";
+  src: local("Arial");
+  size-adjust: 93.6%;
+}
+
 @theme {
   --color-ivory: #F5F0E7;
   --color-ivory-dark: #EAE2D3;
@@ -15,8 +30,8 @@
   --color-stone-muted: #5C5850;
   --color-hairline: #DED6C6;
 
-  --font-serif: "Cormorant Garamond", "Noto Sans Devanagari", Georgia, serif;
-  --font-sans: "DM Sans", "Noto Sans Devanagari", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-serif: "Cormorant Garamond", "Cormorant Fallback", "Noto Sans Devanagari", Georgia, serif;
+  --font-sans: "DM Sans", "DM Sans Fallback", "Noto Sans Devanagari", -apple-system, BlinkMacSystemFont, sans-serif;
   --font-ne: "Noto Sans Devanagari", "DM Sans", sans-serif;
 }
 
@@ -28,6 +43,11 @@
     scroll-behavior: auto;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    /* Keeps the page from shifting sideways when a dialog locks scrolling */
+    scrollbar-gutter: stable;
     overflow-x: clip;
   }
 
@@ -41,9 +61,20 @@
 
   body {
     overflow-x: clip;
+    /* Notch clearance in landscape; 0 everywhere else */
+    padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
     background-color: #F5F0E7;
     color: #1C1C1C;
     font-feature-settings: "ss01" on, "cv01" on;
+  }
+
+  a, button, select, input, label {
+    touch-action: manipulation;
+  }
+
+  button {
+    -webkit-user-select: none;
+    user-select: none;
   }
 
   ::selection {
@@ -82,7 +113,6 @@
   transform-origin: right center;
   transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
 }
-.nav-link-underline:hover::after,
 .nav-link-underline:focus-visible::after,
 .nav-link-underline[data-active="true"]::after {
   transform: scaleX(1);
@@ -93,6 +123,7 @@
 .editorial-link {
   position: relative;
   display: inline-flex;
+  width: fit-content;
   align-items: center;
   gap: 0.6rem;
   padding-bottom: 3px;
@@ -102,16 +133,65 @@
 .editorial-link svg {
   transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
 }
-.editorial-link:hover svg {
+.editorial-link:active svg {
   transform: translateX(4px);
+}
+/* Comfortable tap area without changing how the link looks */
+.editorial-link::before,
+.tap-area::before {
+  content: "";
+  position: absolute;
+  inset: -13px -6px;
+}
+.tap-area {
+  position: relative;
 }
 
 /* Slow, composed museum image zoom */
 .editorial-image-zoom img {
   transition: transform 1.15s cubic-bezier(0.16, 1, 0.3, 1);
 }
-.editorial-image-zoom:hover img {
+.editorial-image-zoom:active img {
   transform: scale(1.035);
+}
+
+/* Hover only where a pointer can really hover, so taps never leave a stuck hover state */
+@media (hover: hover) and (pointer: fine) {
+  .nav-link-underline:hover::after {
+    transform: scaleX(1);
+    transform-origin: left center;
+  }
+  .editorial-link:hover svg {
+    transform: translateX(4px);
+  }
+  .editorial-image-zoom:hover img {
+    transform: scale(1.035);
+  }
+}
+
+@media (pointer: coarse) {
+  /* Press feedback in place of hover */
+  a:active,
+  button:active {
+    opacity: 0.7;
+  }
+  /* Under 16px, iOS Safari zooms the page when a field gets focus */
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+  }
+  [role="tab"] {
+    min-height: 44px;
+  }
+}
+
+/* Room for descenders and Devanagari vowel signs inside SplitText line masks */
+.reveal-line {
+  padding-block: 0.14em;
+}
+.reveal-line-mask {
+  margin-block: -0.14em;
 }
 
 /* Hero vertical hairline scroll cue */
@@ -140,6 +220,14 @@
 }
 
 /* Native date input refinement */
+input[type="date"] {
+  /* iOS ignores width on its native style and overflows narrow columns */
+  -webkit-appearance: none;
+  appearance: none;
+}
+input[type="date"]::-webkit-date-and-time-value {
+  text-align: left;
+}
 input[type="date"]::-webkit-calendar-picker-indicator {
   opacity: 0.45;
   cursor: pointer;
@@ -155,5 +243,55 @@ input[type="date"]::-webkit-calendar-picker-indicator:hover {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+/* The property page's fixed enquire bar would otherwise cover the end of the footer */
+@media (max-width: 767.98px) {
+  body:has(.quick-enquire-bar) footer {
+    padding-bottom: calc(6rem + env(safe-area-inset-bottom));
+  }
+}
+
+/* Hero legibility: on phones and portrait screens the copy sits on top of the photo's subject, so
+   it carries its own scrim, which is as tall as the text and fades with it. */
+@media (orientation: portrait), (max-height: 500px) {
+  .hero-copy-scrim {
+    isolation: isolate;
+  }
+  .hero-copy-scrim::before {
+    content: '';
+    position: absolute;
+    inset: -9rem 0 -1.5rem;
+    z-index: -1;
+    pointer-events: none;
+    background: linear-gradient(
+      to top,
+      rgba(16, 24, 20, 0.8),
+      rgba(16, 24, 20, 0.62) calc(100% - 8.5rem),
+      rgba(16, 24, 20, 0.28) calc(100% - 4rem),
+      transparent
+    );
+  }
+}
+
+.hero-panel-scrim {
+  background: linear-gradient(
+    180deg,
+    rgba(15, 24, 20, 0.72) 0%,
+    rgba(15, 24, 20, 0.34) 38%,
+    rgba(15, 24, 20, 0.48) 66%,
+    rgba(15, 24, 20, 0.88) 100%
+  );
+}
+@media (orientation: portrait), (max-height: 500px) {
+  .hero-panel-scrim {
+    background: linear-gradient(
+      180deg,
+      rgba(15, 24, 20, 0.74) 0%,
+      rgba(15, 24, 20, 0.52) 40%,
+      rgba(15, 24, 20, 0.7) 66%,
+      rgba(15, 24, 20, 0.88) 100%
+    );
   }
 }

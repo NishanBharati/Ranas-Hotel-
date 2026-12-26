@@ -5,6 +5,7 @@ import { ArrowRight, X } from 'lucide-react';
 import { useRanas } from '../../../context/RanasContext';
 import { addDaysLocalIso, calculateNights, getLocalTodayIso } from '../../../utils/bookingDates';
 import { trackEvent } from '../../../services/seo';
+import { useDialog } from '../../../utils/scroll';
 
 interface HeroBookingModalProps {
   open: boolean;
@@ -14,6 +15,7 @@ interface HeroBookingModalProps {
 
 /**
  * Accessible quick-booking demonstration dialog opened from Hero Booking CTAs.
+ * Slides up as a bottom sheet on phones; centred dialog from 640px.
  * Collects property, dates, and guest count and hands them straight to the full multi-step
  * booking enquiry flow (`/booking?...`). Clearly labeled as demo — zero fake live availability.
  */
@@ -24,7 +26,8 @@ export const HeroBookingModal: React.FC<HeroBookingModalProps> = ({
 }) => {
   const { publishedProperties, language, t, setBookingPrefill } = useRanas();
   const navigate = useNavigate();
-  const closeBtnRef = useRef<HTMLButtonElement>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useDialog(open, dialogRef, onClose);
 
   const initialSlug = defaultPropertySlug || publishedProperties[0]?.slug || 'patan';
   const [selectedSlug, setSelectedSlug] = useState<string>(initialSlug);
@@ -40,24 +43,6 @@ export const HeroBookingModal: React.FC<HeroBookingModalProps> = ({
       setError('');
     }
   }, [open, defaultPropertySlug, publishedProperties]);
-
-  useEffect(() => {
-    if (!open) return;
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    const focusTimer = window.setTimeout(() => closeBtnRef.current?.focus(), 60);
-
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', onKey);
-
-    return () => {
-      document.body.style.overflow = prevOverflow;
-      window.clearTimeout(focusTimer);
-      window.removeEventListener('keydown', onKey);
-    };
-  }, [open, onClose]);
 
   const nights = useMemo(() => calculateNights(checkIn, checkOut), [checkIn, checkOut]);
 
@@ -109,7 +94,8 @@ export const HeroBookingModal: React.FC<HeroBookingModalProps> = ({
     <AnimatePresence>
       {open && (
         <div
-          className="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6"
+          ref={dialogRef}
+          className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center sm:p-6"
           role="dialog"
           aria-modal="true"
           aria-labelledby="hero-booking-modal-title"
@@ -120,15 +106,15 @@ export const HeroBookingModal: React.FC<HeroBookingModalProps> = ({
             exit={{ opacity: 0 }}
             transition={{ duration: 0.25 }}
             onClick={onClose}
-            className="absolute inset-0 bg-[#152620]/75 backdrop-blur-xs"
+            className="absolute inset-0 bg-[#152620]/75"
           />
 
           <motion.div
-            initial={{ opacity: 0, y: 18, scale: 0.985 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 12, scale: 0.99 }}
+            initial={{ opacity: 0, y: 56 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 40 }}
             transition={{ duration: 0.32, ease: [0.16, 1, 0.3, 1] }}
-            className="relative z-10 w-full max-w-lg bg-[#F5F0E7] text-[#1C1C1C] border border-[#DED6C6] p-6 sm:p-9"
+            className="relative z-10 w-full max-w-lg bg-[#F5F0E7] text-[#1C1C1C] border border-[#DED6C6] px-6 pt-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:p-9 max-h-[92dvh] overflow-y-auto overscroll-contain"
           >
             <div className="flex items-start justify-between gap-4 border-b border-[#DED6C6] pb-5 mb-6">
               <div>
@@ -143,11 +129,10 @@ export const HeroBookingModal: React.FC<HeroBookingModalProps> = ({
                 </h2>
               </div>
               <button
-                ref={closeBtnRef}
                 type="button"
                 onClick={onClose}
                 aria-label={t.common.close}
-                className="min-w-[40px] min-h-[40px] -mr-2 -mt-1 inline-flex items-center justify-center text-[#5C5850] hover:text-[#1C1C1C] cursor-pointer"
+                className="min-w-[44px] min-h-[44px] -mr-2 -mt-1 inline-flex items-center justify-center text-[#5C5850] hover:text-[#1C1C1C] cursor-pointer"
               >
                 <X className="w-5 h-5 stroke-[1.5]" />
               </button>
@@ -165,7 +150,7 @@ export const HeroBookingModal: React.FC<HeroBookingModalProps> = ({
                   id="hero-modal-property"
                   value={selectedSlug}
                   onChange={(e) => setSelectedSlug(e.target.value)}
-                  className="w-full min-h-[44px] bg-transparent border-b border-[#1C1C1C]/30 focus:border-[#20382F] focus:outline-none py-2 text-base sm:text-sm"
+                  className="w-full min-w-0 min-h-[44px] bg-transparent border-b border-[#1C1C1C]/30 focus:border-[#20382F] focus:outline-none py-2 text-base sm:text-sm"
                 >
                   {publishedProperties.map((p) => (
                     <option key={p.id} value={p.slug}>
@@ -175,7 +160,7 @@ export const HeroBookingModal: React.FC<HeroBookingModalProps> = ({
                 </select>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+              <div className="grid grid-cols-2 gap-5">
                 <div>
                   <label
                     htmlFor="hero-modal-checkin"
@@ -196,7 +181,7 @@ export const HeroBookingModal: React.FC<HeroBookingModalProps> = ({
                       }
                       setError('');
                     }}
-                    className="w-full min-h-[44px] bg-transparent border-b border-[#1C1C1C]/30 focus:border-[#20382F] focus:outline-none py-2 text-base sm:text-sm"
+                    className="w-full min-w-0 min-h-[44px] bg-transparent border-b border-[#1C1C1C]/30 focus:border-[#20382F] focus:outline-none py-2 text-base sm:text-sm"
                   />
                 </div>
                 <div>
@@ -215,7 +200,7 @@ export const HeroBookingModal: React.FC<HeroBookingModalProps> = ({
                       setCheckOut(e.target.value);
                       setError('');
                     }}
-                    className="w-full min-h-[44px] bg-transparent border-b border-[#1C1C1C]/30 focus:border-[#20382F] focus:outline-none py-2 text-base sm:text-sm"
+                    className="w-full min-w-0 min-h-[44px] bg-transparent border-b border-[#1C1C1C]/30 focus:border-[#20382F] focus:outline-none py-2 text-base sm:text-sm"
                   />
                 </div>
               </div>
@@ -232,7 +217,7 @@ export const HeroBookingModal: React.FC<HeroBookingModalProps> = ({
                     id="hero-modal-adults"
                     value={adults}
                     onChange={(e) => setAdults(Number(e.target.value))}
-                    className="w-full min-h-[44px] bg-transparent border-b border-[#1C1C1C]/30 focus:border-[#20382F] focus:outline-none py-2 text-base sm:text-sm"
+                    className="w-full min-w-0 min-h-[44px] bg-transparent border-b border-[#1C1C1C]/30 focus:border-[#20382F] focus:outline-none py-2 text-base sm:text-sm"
                   >
                     {[1, 2, 3, 4, 5, 6, 7, 8].map((n) => (
                       <option key={n} value={n}>
@@ -252,7 +237,7 @@ export const HeroBookingModal: React.FC<HeroBookingModalProps> = ({
                     id="hero-modal-children"
                     value={children}
                     onChange={(e) => setChildren(Number(e.target.value))}
-                    className="w-full min-h-[44px] bg-transparent border-b border-[#1C1C1C]/30 focus:border-[#20382F] focus:outline-none py-2 text-base sm:text-sm"
+                    className="w-full min-w-0 min-h-[44px] bg-transparent border-b border-[#1C1C1C]/30 focus:border-[#20382F] focus:outline-none py-2 text-base sm:text-sm"
                   >
                     {[0, 1, 2, 3, 4].map((n) => (
                       <option key={n} value={n}>

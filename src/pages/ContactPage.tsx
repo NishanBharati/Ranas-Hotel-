@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { CheckCircle2, MapPin } from 'lucide-react';
 import { useRanas } from '../context/RanasContext';
+import { EditorialTextReveal } from '../components/motion/MotionPrimitives';
 import { applySeoMeta, trackEvent } from '../services/seo';
 
 export const ContactPage: React.FC = () => {
@@ -35,7 +36,7 @@ export const ContactPage: React.FC = () => {
   return (
     <div className="pt-28 md:pt-36 pb-24 bg-[#F5F0E7] text-[#1C1C1C]">
       <div className="max-w-[1440px] mx-auto px-6 md:px-10">
-        <div className="max-w-2xl mb-16">
+        <div className="max-w-2xl mb-10 md:mb-16">
           <p className="text-xs tracking-[0.22em] uppercase text-[#A15E45] mb-3">
             {t.nav.contact}
           </p>
@@ -48,8 +49,8 @@ export const ContactPage: React.FC = () => {
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
-          <div className="lg:col-span-5 space-y-10">
-            <div className="border-t border-[#DED6C6] pt-6 space-y-3 text-sm">
+          <EditorialTextReveal className="lg:col-span-5 space-y-10">
+            <div data-reveal className="border-t border-[#DED6C6] pt-6 space-y-3 text-sm">
               <p className="text-xs tracking-[0.18em] uppercase text-[#A15E45]">Brand Office</p>
               <p>
                 Phone:{' '}
@@ -70,7 +71,7 @@ export const ContactPage: React.FC = () => {
             </div>
 
             {publishedProperties.map((prop) => (
-              <div key={prop.id} className="border-t border-[#DED6C6] pt-6 space-y-2">
+              <div key={prop.id} data-reveal className="border-t border-[#DED6C6] pt-6 space-y-2">
                 <h2 className="font-serif text-2xl">{prop.displayName}</h2>
                 <p className="text-sm text-[#5C5850] flex items-start gap-2">
                   <MapPin className="w-4 h-4 shrink-0 mt-0.5 text-[#A15E45]" aria-hidden="true" />
@@ -78,13 +79,13 @@ export const ContactPage: React.FC = () => {
                 </p>
                 <Link
                   to={`/properties/${prop.slug}`}
-                  className="inline-block text-xs tracking-[0.14em] uppercase text-[#20382F] underline underline-offset-4 pt-1"
+                  className="inline-flex items-center min-h-[44px] text-xs tracking-[0.14em] uppercase text-[#20382F] underline underline-offset-4"
                 >
                   {t.home.discoverPrefix}
                 </Link>
               </div>
             ))}
-          </div>
+          </EditorialTextReveal>
 
           <div className="lg:col-span-7">
             {sent ? (
@@ -121,6 +122,7 @@ export const ContactPage: React.FC = () => {
                   <input
                     id="c-name"
                     type="text"
+                    autoComplete="name"
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     className="w-full min-w-0 border border-[#DED6C6] bg-white px-4 py-3 text-base sm:text-sm min-h-[44px]"
@@ -133,6 +135,7 @@ export const ContactPage: React.FC = () => {
                   <input
                     id="c-email"
                     type="email"
+                    autoComplete="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     className="w-full min-w-0 border border-[#DED6C6] bg-white px-4 py-3 text-base sm:text-sm min-h-[44px]"

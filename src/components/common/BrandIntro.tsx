@@ -3,28 +3,27 @@ import { motion, AnimatePresence } from 'framer-motion';
 
 const SESSION_KEY = 'ranas_stay_intro_seen_v1';
 
+function shouldPlay(): boolean {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
+  try {
+    return !sessionStorage.getItem(SESSION_KEY);
+  } catch {
+    // Proceed gracefully if sessionStorage is unavailable in restricted browsing contexts
+    return false;
+  }
+}
+
 export const BrandIntro: React.FC = () => {
-  const [visible, setVisible] = useState(false);
+  // Decided before the first paint, or the hero would flash for a frame ahead of the intro.
+  // index.html shows the same green while the app loads.
+  const [visible, setVisible] = useState(shouldPlay);
 
   useEffect(() => {
-    const prefersReduced =
-      typeof window !== 'undefined' &&
-      window.matchMedia &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReduced) return;
-
-    try {
-      if (sessionStorage.getItem(SESSION_KEY)) return;
-      sessionStorage.setItem(SESSION_KEY, '1');
-    } catch {
-      // Proceed gracefully if sessionStorage is unavailable in restricted browsing contexts
-      return;
-    }
-
-    setVisible(true);
+    if (!visible) return;
+    sessionStorage.setItem(SESSION_KEY, '1');
     const timer = window.setTimeout(() => setVisible(false), 1100);
     return () => window.clearTimeout(timer);
-  }, []);
+  }, [visible]);
 
   return (
     <AnimatePresence>

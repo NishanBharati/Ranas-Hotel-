@@ -7,7 +7,7 @@ import { FacilityIcon } from '../components/common/FacilityIcon';
 import { EnquiryForm } from '../components/booking/EnquiryForm';
 import { OTALinksPanel } from '../components/booking/OTALinksPanel';
 import { Lightbox } from '../components/common/Lightbox';
-import { RevealMask, SubtleHoverLift } from '../components/motion/MotionPrimitives';
+import { EditorialTextReveal, RevealMask, SubtleHoverLift } from '../components/motion/MotionPrimitives';
 import { applySeoMeta } from '../services/seo';
 
 export const AccommodationDetailPage: React.FC = () => {
@@ -74,24 +74,25 @@ export const AccommodationDetailPage: React.FC = () => {
     <div className={`pt-28 md:pt-36 pb-24 ${pageBg} text-[#1C1C1C]`}>
       <div className="max-w-[1440px] mx-auto px-6 md:px-12">
         {/* Top Breadcrumb & Sibling Residence Switcher (Apartment 01 / 02 / 03) */}
-        <div className={`flex flex-col md:flex-row md:items-center justify-between gap-4 border-b ${hairline} pb-5 mb-12`}>
+        <div className={`flex flex-col md:flex-row md:items-center justify-between gap-4 border-b ${hairline} pb-3 md:pb-5 mb-8 md:mb-12`}>
           <Link
             to={`/properties/${property.slug}`}
-            className="inline-flex items-center gap-2 text-[11px] tracking-[0.18em] uppercase text-[#5C5850] hover:text-[#1C1C1C]"
+            className="inline-flex items-center gap-2 min-h-[44px] text-[11px] tracking-[0.18em] uppercase text-[#5C5850] hover:text-[#1C1C1C]"
           >
             <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
             <span>{property.displayName}</span>
           </Link>
 
           {siblingUnits.length > 1 && (
-            <div className="flex flex-wrap items-center gap-5" aria-label="Switch between accommodations">
+            <div className="flex flex-wrap items-center gap-x-5" aria-label="Switch between accommodations">
               {siblingUnits.map((sib, idx) => {
                 const isCurrent = sib.id === unit.id;
                 return (
                   <Link
                     key={sib.id}
                     to={`/properties/${property.slug}/accommodation/${sib.slug}`}
-                    className={`text-[11px] tracking-[0.16em] uppercase pb-1 border-b transition-colors whitespace-nowrap ${
+                    aria-current={isCurrent ? 'page' : undefined}
+                    className={`tap-area text-[11px] tracking-[0.16em] uppercase pb-1 border-b transition-colors whitespace-nowrap ${
                       isCurrent
                         ? `${accentText} border-current`
                         : 'text-[#5C5850] border-transparent hover:text-[#1C1C1C]'
@@ -108,7 +109,7 @@ export const AccommodationDetailPage: React.FC = () => {
         </div>
 
         {/* Hero Asymmetric Split */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start mb-20">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start mb-14 md:mb-20">
           <div className="lg:col-span-7 space-y-5">
             <button
               type="button"
@@ -120,6 +121,7 @@ export const AccommodationDetailPage: React.FC = () => {
                   src={gallery[0]?.url}
                   alt={gallery[0]?.alt[language] || unit.name[language]}
                   loading="eager"
+                  fetchPriority="high"
                   containerClassName="aspect-[16/11] overflow-hidden editorial-image-zoom"
                   className="w-full h-full object-cover"
                 />
@@ -135,12 +137,14 @@ export const AccommodationDetailPage: React.FC = () => {
                     onClick={() => setLightboxIdx(i + 1)}
                     className="aspect-[4/3] overflow-hidden cursor-pointer editorial-image-zoom"
                   >
-                    <SafeImage
-                      src={img.url}
-                      alt={img.alt[language]}
-                      containerClassName="w-full h-full"
-                      className="w-full h-full object-cover"
-                    />
+                    <RevealMask className="h-full" delay={0.12 + i * 0.1}>
+                      <SafeImage
+                        src={img.url}
+                        alt={img.alt[language]}
+                        containerClassName="w-full h-full"
+                        className="w-full h-full object-cover"
+                      />
+                    </RevealMask>
                   </button>
                 ))}
               </div>
@@ -150,8 +154,8 @@ export const AccommodationDetailPage: React.FC = () => {
             </p>
           </div>
 
-          <div className="lg:col-span-5 space-y-7 lg:sticky lg:top-28">
-            <div className="space-y-3">
+          <EditorialTextReveal className="lg:col-span-5 space-y-7 lg:sticky lg:top-28">
+            <div data-reveal className="space-y-3">
               <p className={`text-[11px] tracking-[0.22em] uppercase ${accentText}`}>
                 {unit.unitType[language]}
                 {unit.isDemoUnit ? ` · ${t.property.sampleBadge}` : ''}
@@ -161,7 +165,7 @@ export const AccommodationDetailPage: React.FC = () => {
               </h1>
             </div>
 
-            <div className={`grid grid-cols-3 gap-2 sm:gap-4 py-5 border-t border-b ${hairline} text-xs sm:text-sm`}>
+            <div data-reveal className={`grid grid-cols-3 gap-2 sm:gap-4 py-5 border-t border-b ${hairline} text-xs sm:text-sm`}>
               <div>
                 <span className="block text-[10px] tracking-[0.14em] sm:tracking-[0.18em] uppercase text-[#5C5850] mb-1">
                   Capacity
@@ -193,7 +197,7 @@ export const AccommodationDetailPage: React.FC = () => {
               </div>
             </div>
 
-            <p className="text-[15px] text-[#5C5850] leading-[1.8]">
+            <p data-reveal className="text-[15px] text-[#5C5850] leading-[1.8]">
               {unit.fullDescription[language]}
             </p>
 
@@ -201,7 +205,7 @@ export const AccommodationDetailPage: React.FC = () => {
               <p className="text-xs text-[#A15E45]">{unit.sizeNote[language]}</p>
             )}
 
-            <div className="pt-1">
+            <div data-reveal className="pt-1">
               <SubtleHoverLift>
                 <a
                   href="#unit-enquire"
@@ -213,7 +217,7 @@ export const AccommodationDetailPage: React.FC = () => {
               </SubtleHoverLift>
             </div>
 
-            <div className={`pt-5 border-t ${hairline}`}>
+            <div data-reveal className={`pt-5 border-t ${hairline}`}>
               <h2 className="text-[11px] tracking-[0.2em] uppercase text-[#5C5850] mb-4">
                 {t.property.facilities}
               </h2>
@@ -226,7 +230,7 @@ export const AccommodationDetailPage: React.FC = () => {
                 ))}
               </div>
             </div>
-          </div>
+          </EditorialTextReveal>
         </div>
 
         {/* Dedicated Unit Conversion Section */}

@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 import { useRanas } from '../context/RanasContext';
 import { SafeImage } from '../components/common/SafeImage';
+import { EditorialTextReveal, RevealMask } from '../components/motion/MotionPrimitives';
 import { applySeoMeta } from '../services/seo';
 
 export const ArticleDetailPage: React.FC = () => {
@@ -48,7 +49,7 @@ export const ArticleDetailPage: React.FC = () => {
       <div className="max-w-3xl mx-auto px-6">
         <Link
           to="/travel-guide"
-          className="inline-flex items-center gap-2 text-xs tracking-[0.14em] uppercase text-[#5C5850] hover:text-[#20382F] mb-8"
+          className="inline-flex items-center gap-2 text-xs tracking-[0.14em] uppercase text-[#5C5850] hover:text-[#20382F] min-h-[44px] mb-4 md:mb-8"
         >
           <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
           <span>{t.home.viewAllGuides}</span>
@@ -67,13 +68,15 @@ export const ArticleDetailPage: React.FC = () => {
         </p>
 
         <figure className="mb-12">
-          <SafeImage
-            src={img?.url}
-            alt={img?.alt[language] || article.title[language]}
-            loading="eager"
-            containerClassName="aspect-[16/10] overflow-hidden"
-            className="w-full h-full object-cover"
-          />
+          <RevealMask>
+            <SafeImage
+              src={img?.url}
+              alt={img?.alt[language] || article.title[language]}
+              loading="eager"
+              containerClassName="aspect-[16/10] overflow-hidden"
+              className="w-full h-full object-cover"
+            />
+          </RevealMask>
           {img && (
             <figcaption className="text-xs font-serif italic text-[#5C5850] mt-2">
               {img.caption[language]}
@@ -81,11 +84,13 @@ export const ArticleDetailPage: React.FC = () => {
           )}
         </figure>
 
-        <div className="space-y-6 text-base md:text-lg leading-[1.8] text-[#1C1C1C]/90">
+        <EditorialTextReveal className="space-y-6 text-base md:text-lg leading-[1.8] text-[#1C1C1C]/90">
           {article.content.map((para, i) => (
-            <p key={i}>{para[language]}</p>
+            <p key={i} data-reveal>
+              {para[language]}
+            </p>
           ))}
-        </div>
+        </EditorialTextReveal>
 
         {relatedProp && (
           <div className="mt-16 pt-8 border-t border-[#DED6C6] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -95,7 +100,7 @@ export const ArticleDetailPage: React.FC = () => {
             </div>
             <Link
               to={`/properties/${relatedProp.slug}`}
-              className="bg-[#20382F] text-[#F5F0E7] px-6 py-3 text-xs tracking-[0.16em] uppercase hover:bg-[#A15E45] transition-colors whitespace-nowrap"
+              className="self-start sm:self-auto bg-[#20382F] text-[#F5F0E7] px-6 py-3 text-xs tracking-[0.16em] uppercase hover:bg-[#A15E45] transition-colors whitespace-nowrap"
             >
               {t.home.discoverPrefix}
             </Link>

@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>RANAS STAY — Boutique Heritage &amp; Serviced Apartments in Nepal</title>
     <meta
       name="description"
@@ -28,6 +28,22 @@
       content="Discover heritage accommodation in Patan and modern serviced apartments in Nagarjun, Kathmandu."
     />
     <meta name="theme-color" content="#20382F" />
+    <script>
+      // Homepage only: fetch the first hero photo before the app bundle runs.
+      // srcset/sizes must match SafeImage and HeroSceneLayer or it downloads twice.
+      if (location.pathname === '/') {
+        var hero = '/src/assets/images/webp/hero_s01_patan_arrival_1798251795351';
+        var link = document.createElement('link');
+        link.rel = 'preload';
+        link.as = 'image';
+        link.fetchPriority = 'high';
+        link.referrerPolicy = 'no-referrer';
+        link.imageSizes = 'max(100vw, 180vh)';
+        link.imageSrcset =
+          hero + '-480.webp 480w, ' + hero + '-800.webp 800w, ' + hero + '-full.webp 1376w';
+        document.head.appendChild(link);
+      }
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -75,6 +91,36 @@
   </head>
   <body>
     <div id="root"></div>
+    <script>
+      // Something to look at on slow connections until React replaces it: the first hero photo, or
+      // the brand intro's green on the first visit of a session (see BrandIntro.tsx).
+      if (location.pathname === '/') {
+        var introNext = false;
+        try {
+          introNext =
+            !sessionStorage.getItem('ranas_stay_intro_seen_v1') &&
+            !matchMedia('(prefers-reduced-motion: reduce)').matches;
+        } catch (e) {}
+        var shell = document.createElement('div');
+        shell.style.cssText =
+          'position:fixed;inset:0;overflow:hidden;background:' + (introNext ? '#20382F' : '#152620');
+        if (!introNext) {
+          var photo = new Image();
+          photo.alt = '';
+          photo.referrerPolicy = 'no-referrer';
+          photo.sizes = link.imageSizes;
+          photo.srcset = link.imageSrcset;
+          photo.style.cssText = 'width:100%;height:100%;object-fit:cover;object-position:50% 48%';
+          shell.appendChild(photo);
+          // Roughly the hero's own scrim, so the photo does not dim when the app takes over
+          var scrim = document.createElement('div');
+          scrim.style.cssText =
+            'position:absolute;inset:0;background:linear-gradient(180deg,rgba(16,24,20,.58),rgba(16,24,20,.1) 30%,rgba(16,24,20,.62) 62%,rgba(16,24,20,.93))';
+          shell.appendChild(scrim);
+        }
+        document.getElementById('root').appendChild(shell);
+      }
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

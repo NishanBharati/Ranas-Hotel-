@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowLeft, ArrowRight, Info } from 'lucide-react';
 import { useRanas } from '../context/RanasContext';
 import { HeroSection } from '../components/home/HeroSection';
@@ -10,15 +11,42 @@ import { SafeImage } from '../components/common/SafeImage';
 import { MapSection } from '../components/common/MapSection';
 import {
   EditorialTextReveal,
+  LineReveal,
   ParallaxFrame,
   RevealMask,
+  ScrollZoom,
   SubtleHoverLift,
 } from '../components/motion/MotionPrimitives';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { applySeoMeta, trackEvent } from '../services/seo';
+import type { GuestReview, Language } from '../types/hospitality';
 
-gsap.registerPlugin(ScrollTrigger);
+const reviewSlide = {
+  enter: (dir: number) => ({ opacity: 0, x: dir * 48 }),
+  center: { opacity: 1, x: 0, transition: { duration: 0.42, ease: [0.16, 1, 0.3, 1] as const } },
+  leave: (dir: number) => ({ opacity: 0, x: dir * -48, transition: { duration: 0.18 } }),
+};
+
+const ReviewQuote: React.FC<{ review: GuestReview; language: Language; hidden?: boolean }> = ({
+  review,
+  language,
+  hidden = false,
+}) => (
+  <div
+    aria-hidden={hidden || undefined}
+    className={`space-y-8 ${hidden ? '[grid-area:1/1] invisible' : ''}`}
+  >
+    <blockquote className="font-serif italic text-[clamp(1.75rem,3.4vw,2.75rem)] leading-[1.28] text-[#20382F] text-balance">
+      “{review.reviewText[language]}”
+    </blockquote>
+    <div className="text-[11px] tracking-[0.18em] uppercase text-[#5C5850]">
+      <span>{review.guestName}</span>
+      <span className="mx-2 opacity-40">/</span>
+      <span>{review.source}</span>
+      <span className="mx-2 opacity-40">/</span>
+      <span>{review.date}</span>
+    </div>
+  </div>
+);
 
 export const HomePage: React.FC = () => {
   const { data, publishedProperties, language, t, getMediaItem, setBookingPrefill } = useRanas();
@@ -26,6 +54,7 @@ export const HomePage: React.FC = () => {
   const [stayFilter, setStayFilter] = useState<string>('all');
   const [facFilter, setFacFilter] = useState<string>('all');
   const [reviewIdx, setReviewIdx] = useState<number>(0);
+  const [reviewDir, setReviewDir] = useState<number>(1);
 
   useEffect(() => {
     applySeoMeta({
@@ -35,11 +64,6 @@ export const HomePage: React.FC = () => {
       path: '/',
     });
   }, [data.settings.seo]);
-
-  useEffect(() => {
-    const id = window.setTimeout(() => ScrollTrigger.refresh(), 120);
-    return () => window.clearTimeout(id);
-  }, [stayFilter, facFilter]);
 
   const filteredUnits = useMemo(() => {
     const publishedPropIds = new Set(publishedProperties.map((p) => p.id));
@@ -67,6 +91,10 @@ export const HomePage: React.FC = () => {
 
   const safeReviewIdx = approvedReviews.length > 0 ? reviewIdx % approvedReviews.length : 0;
   const currentReview = approvedReviews[safeReviewIdx];
+  const stepReview = (dir: 1 | -1) => {
+    setReviewDir(dir);
+    setReviewIdx((safeReviewIdx + dir + approvedReviews.length) % approvedReviews.length);
+  };
   const leadArticle = publishedArticles[0];
   const secondaryArticles = publishedArticles.slice(1);
 
@@ -84,7 +112,7 @@ export const HomePage: React.FC = () => {
       <BookingBar />
 
       {/* 03. Editorial Brand Spread (Asymmetric Magazine Composition) */}
-      <section className="max-w-[1440px] mx-auto px-6 md:px-12 py-28 md:py-40">
+      <section className="max-w-[1440px] mx-auto px-6 md:px-12 py-20 md:py-40">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-start">
           <div className="lg:col-span-3 pt-2">
             <p className="text-[11px] tracking-[0.24em] uppercase text-[#A15E45]">
@@ -93,15 +121,12 @@ export const HomePage: React.FC = () => {
           </div>
 
           <div className="lg:col-span-9 space-y-12">
-            <EditorialTextReveal>
-              <h2
-                data-reveal
-                className="font-serif text-[clamp(2.6rem,5.4vw,4.9rem)] leading-[1.03] font-normal tracking-[-0.01em] text-balance max-w-4xl"
-              >
-                <span>{t.home.introHeading1}</span>{' '}
-                <span className="italic text-[#20382F]">{t.home.introHeading2}</span>
-              </h2>
-            </EditorialTextReveal>
+            <LineReveal
+              className="font-serif text-[clamp(2.6rem,5.4vw,4.9rem)] leading-[1.03] font-normal tracking-[-0.01em] text-balance max-w-4xl"
+            >
+              <span>{t.home.introHeading1}</span>{' '}
+              <span className="italic text-[#20382F]">{t.home.introHeading2}</span>
+            </LineReveal>
 
             <div className="grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-12 items-start">
               <EditorialTextReveal className="md:col-span-5 space-y-6">
@@ -156,16 +181,16 @@ export const HomePage: React.FC = () => {
       <PinnedPropertyShowcase />
 
       {/* 05. The Ranas Difference — Editorial Manifesto (Replaces generic 3x2 grid) */}
-      <section className="max-w-[1440px] mx-auto px-6 md:px-12 py-28 md:py-36">
+      <section className="max-w-[1440px] mx-auto px-6 md:px-12 py-20 md:py-36">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-14 lg:gap-16 items-start">
           <div className="lg:col-span-5 lg:sticky lg:top-28 space-y-8">
             <div>
               <p className="text-[11px] tracking-[0.24em] uppercase text-[#A15E45] mb-3">
                 {t.home.diffLabel}
               </p>
-              <h2 className="font-serif text-[clamp(2.4rem,4vw,3.6rem)] leading-[1.06] text-balance">
+              <LineReveal className="font-serif text-[clamp(2.4rem,4vw,3.6rem)] leading-[1.06] text-balance">
                 {t.home.diffHeading}
-              </h2>
+              </LineReveal>
             </div>
 
             <figure className="hidden lg:block max-w-sm">
@@ -206,16 +231,16 @@ export const HomePage: React.FC = () => {
       </section>
 
       {/* 06. Rooms & Apartments — Asymmetric Architectural Showcase */}
-      <section className="bg-[#FAF7F2] border-t border-b border-[#DED6C6] py-28 md:py-36">
+      <section className="bg-[#FAF7F2] border-t border-b border-[#DED6C6] py-20 md:py-36">
         <div className="max-w-[1440px] mx-auto px-6 md:px-12">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-8 border-b border-[#DED6C6] pb-6 mb-14">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-8 border-b border-[#DED6C6] pb-6 mb-10 md:mb-14">
             <div>
               <p className="text-[11px] tracking-[0.24em] uppercase text-[#A15E45] mb-3">
                 {t.home.staysLabel}
               </p>
-              <h2 className="font-serif text-[clamp(2.4rem,4.5vw,3.75rem)] leading-[1.05] text-[#1C1C1C]">
+              <LineReveal className="font-serif text-[clamp(2.4rem,4.5vw,3.75rem)] leading-[1.05] text-[#1C1C1C]">
                 {t.home.staysHeading}
-              </h2>
+              </LineReveal>
             </div>
 
             <div
@@ -255,7 +280,8 @@ export const HomePage: React.FC = () => {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-16">
+          {/* Keyed by filter so the matching stays re-enter with their reveal */}
+          <div key={stayFilter} className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-14 md:gap-y-16">
             {filteredUnits.map((unit, idx) => {
               const prop = publishedProperties.find((p) => p.id === unit.propertyId);
               if (!prop) return null;
@@ -267,7 +293,7 @@ export const HomePage: React.FC = () => {
                   key={unit.id}
                   className={`group flex flex-col justify-between ${
                     isLead
-                      ? 'md:col-span-2 md:grid md:grid-cols-12 md:gap-12 items-center pb-12 border-b border-[#DED6C6]'
+                      ? 'md:col-span-2 md:grid md:grid-cols-12 md:gap-12 md:items-center pb-12 border-b border-[#DED6C6]'
                       : 'pb-10 border-b border-[#DED6C6]'
                   }`}
                 >
@@ -278,17 +304,19 @@ export const HomePage: React.FC = () => {
                         isLead ? 'aspect-[16/10]' : 'aspect-[4/3] mb-6'
                       }`}
                     >
-                      <SafeImage
-                        src={img?.url}
-                        alt={img?.alt[language] || unit.name[language]}
-                        containerClassName="w-full h-full"
-                        className="w-full h-full object-cover"
-                      />
+                      <RevealMask className="h-full">
+                        <SafeImage
+                          src={img?.url}
+                          alt={img?.alt[language] || unit.name[language]}
+                          containerClassName="w-full h-full"
+                          className="w-full h-full object-cover"
+                        />
+                      </RevealMask>
                     </Link>
                   </div>
 
-                  <div className={isLead ? 'md:col-span-5 flex flex-col justify-between space-y-6 pt-6 md:pt-0' : 'flex-1 flex flex-col justify-between space-y-5'}>
-                    <div className="space-y-3">
+                  <EditorialTextReveal className={isLead ? 'md:col-span-5 flex flex-col justify-between space-y-6 pt-6 md:pt-0' : 'flex-1 flex flex-col justify-between space-y-5'}>
+                    <div data-reveal className="space-y-3">
                       <p className="text-[11px] tracking-[0.14em] uppercase text-[#5C5850]">
                         <span>{prop.displayName}</span>
                         {unit.isDemoUnit && (
@@ -312,7 +340,7 @@ export const HomePage: React.FC = () => {
                       </p>
                     </div>
 
-                    <div className="pt-5 border-t border-[#DED6C6]/70 space-y-5">
+                    <div data-reveal className="pt-5 border-t border-[#DED6C6]/70 space-y-5">
                       <div className="flex items-baseline justify-between gap-4">
                         <span className="text-xs text-[#5C5850] tabular-nums">
                           {t.home.upToGuests.replace('{n}', String(unit.maxGuests))} · {unit.bedrooms} BR
@@ -348,13 +376,13 @@ export const HomePage: React.FC = () => {
                               unitId: unit.id,
                             })
                           }
-                          className="text-[11px] tracking-[0.18em] uppercase text-[#20382F] hover:text-[#A15E45] transition-colors"
+                          className="tap-area text-[11px] tracking-[0.18em] uppercase text-[#20382F] hover:text-[#A15E45] transition-colors"
                         >
                           {t.home.enquireNow}
                         </Link>
                       </div>
                     </div>
-                  </div>
+                  </EditorialTextReveal>
                 </article>
               );
             })}
@@ -363,16 +391,16 @@ export const HomePage: React.FC = () => {
       </section>
 
       {/* 07. Facilities & Amenities — Quiet Spa-Menu Ledger */}
-      <section className="max-w-[1440px] mx-auto px-6 md:px-12 py-28 md:py-36">
+      <section className="max-w-[1440px] mx-auto px-6 md:px-12 py-20 md:py-36">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-14 items-start">
           <div className="lg:col-span-5 space-y-8 lg:sticky lg:top-28">
             <div>
               <p className="text-[11px] tracking-[0.24em] uppercase text-[#A15E45] mb-3">
                 {t.home.facilitiesLabel}
               </p>
-              <h2 className="font-serif text-[clamp(2.4rem,4vw,3.6rem)] leading-[1.06] text-balance">
+              <LineReveal className="font-serif text-[clamp(2.4rem,4vw,3.6rem)] leading-[1.06] text-balance">
                 {t.home.facilitiesHeading}
-              </h2>
+              </LineReveal>
             </div>
 
             <div
@@ -412,23 +440,29 @@ export const HomePage: React.FC = () => {
             </div>
 
             <figure>
-              <SafeImage
-                key={facilitiesPhotoId}
-                src={getMediaItem(facilitiesPhotoId)?.url}
-                alt={getMediaItem(facilitiesPhotoId)?.alt[language] || 'Wellness amenity'}
-                containerClassName="aspect-[4/3] w-full overflow-hidden"
-                className="w-full h-full object-cover"
-              />
+              <RevealMask key={facilitiesPhotoId}>
+                <SafeImage
+                  src={getMediaItem(facilitiesPhotoId)?.url}
+                  alt={getMediaItem(facilitiesPhotoId)?.alt[language] || 'Wellness amenity'}
+                  containerClassName="aspect-[4/3] w-full overflow-hidden"
+                  className="w-full h-full object-cover"
+                />
+              </RevealMask>
               <figcaption className="text-xs font-serif italic text-[#5C5850] mt-2.5">
                 {getMediaItem(facilitiesPhotoId)?.caption[language]}
               </figcaption>
             </figure>
           </div>
 
-          <div className="lg:col-span-7 border-t border-[#1C1C1C]/20">
+          <EditorialTextReveal
+            key={facFilter}
+            className="lg:col-span-7 border-t border-[#1C1C1C]/20"
+            stagger={0.05}
+          >
             {filteredFacilities.map((fac, i) => (
               <div
                 key={fac.id}
+                data-reveal
                 className="py-6 border-b border-[#DED6C6] grid grid-cols-12 gap-4 items-baseline"
               >
                 <span className="col-span-2 sm:col-span-1 text-[11px] tabular-nums text-[#B18B55]">
@@ -457,7 +491,7 @@ export const HomePage: React.FC = () => {
                 </div>
               </div>
             ))}
-          </div>
+          </EditorialTextReveal>
         </div>
       </section>
 
@@ -465,16 +499,16 @@ export const HomePage: React.FC = () => {
       <HorizontalGallery />
 
       {/* 09. Nearby Attractions — Dramatic Charcoal Contrast Chapter */}
-      <section className="bg-[#1C1C1C] text-[#F5F0E7] py-28 md:py-36">
+      <section className="bg-[#1C1C1C] text-[#F5F0E7] py-20 md:py-36">
         <div className="max-w-[1440px] mx-auto px-6 md:px-12">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end mb-20">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end mb-12 md:mb-20">
             <div className="lg:col-span-7">
               <p className="text-[11px] tracking-[0.24em] uppercase text-[#C9A978] mb-3">
                 {t.home.attractionsLabel}
               </p>
-              <h2 className="font-serif text-[clamp(2.4rem,4.5vw,3.9rem)] leading-[1.05] text-balance">
+              <LineReveal className="font-serif text-[clamp(2.4rem,4.5vw,3.9rem)] leading-[1.05] text-balance">
                 {t.home.attractionsHeading}
-              </h2>
+              </LineReveal>
             </div>
             <div className="lg:col-span-5 lg:text-right">
               <Link
@@ -491,12 +525,12 @@ export const HomePage: React.FC = () => {
             {publishedProperties.map((prop) => {
               const propAttractions = data.attractions.filter((a) => a.propertyId === prop.id);
               return (
-                <div key={prop.id} className="space-y-2">
-                  <div className="border-b border-[#F5F0E7]/25 pb-4 flex items-baseline justify-between gap-4">
+                <EditorialTextReveal key={prop.id} className="space-y-2">
+                  <div data-reveal className="border-b border-[#F5F0E7]/25 pb-4 flex items-baseline justify-between gap-4">
                     <h3 className="font-serif text-3xl text-[#F5F0E7]">{prop.displayName}</h3>
                     <Link
                       to={`/properties/${prop.slug}`}
-                      className="text-[10px] uppercase tracking-[0.2em] text-[#C9A978] hover:underline whitespace-nowrap"
+                      className="tap-area text-[10px] uppercase tracking-[0.2em] text-[#C9A978] hover:underline whitespace-nowrap"
                     >
                       {t.home.discoverPrefix}
                     </Link>
@@ -505,6 +539,7 @@ export const HomePage: React.FC = () => {
                     {propAttractions.map((attr) => (
                       <div
                         key={attr.id}
+                        data-reveal
                         className="py-6 flex flex-col sm:flex-row sm:items-baseline justify-between gap-3"
                       >
                         <div className="pr-4 max-w-md">
@@ -521,7 +556,7 @@ export const HomePage: React.FC = () => {
                       </div>
                     ))}
                   </div>
-                </div>
+                </EditorialTextReveal>
               );
             })}
           </div>
@@ -529,20 +564,20 @@ export const HomePage: React.FC = () => {
       </section>
 
       {/* 10. Location & On-Demand Maps */}
-      <section className="bg-[#FAF7F2] border-b border-[#DED6C6] py-28 md:py-36">
+      <section className="bg-[#FAF7F2] border-b border-[#DED6C6] py-20 md:py-36">
         <div className="max-w-[1440px] mx-auto px-6 md:px-12">
-          <div className="mb-14">
+          <div className="mb-10 md:mb-14">
             <p className="text-[11px] tracking-[0.24em] uppercase text-[#A15E45] mb-3">
               {t.home.locationsLabel}
             </p>
-            <h2 className="font-serif text-[clamp(2.4rem,4.5vw,3.75rem)] leading-[1.06] text-[#1C1C1C]">
+            <LineReveal className="font-serif text-[clamp(2.4rem,4.5vw,3.75rem)] leading-[1.06] text-[#1C1C1C]">
               {t.home.locationsHeading}
-            </h2>
+            </LineReveal>
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
             {publishedProperties.map((prop) => (
-              <div key={prop.id} className="space-y-4">
+              <EditorialTextReveal key={prop.id} className="space-y-4">
                 <div className="flex items-baseline justify-between gap-4 border-b border-[#DED6C6] pb-3">
                   <h3 className="font-serif text-2xl text-[#1C1C1C]">{prop.displayName}</h3>
                   <span className="text-xs text-[#5C5850] text-right">
@@ -561,14 +596,14 @@ export const HomePage: React.FC = () => {
                     mapDemoNotice: t.property.mapDemoNotice,
                   }}
                 />
-              </div>
+              </EditorialTextReveal>
             ))}
           </div>
         </div>
       </section>
 
       {/* 11. Guest Voices — Quiet Editorial Pull Quote */}
-      <section className="max-w-[1440px] mx-auto px-6 md:px-12 py-28 md:py-36">
+      <section className="max-w-[1440px] mx-auto px-6 md:px-12 py-20 md:py-36">
         <div className="max-w-4xl mx-auto text-center space-y-8">
           <p className="text-[11px] tracking-[0.24em] uppercase text-[#A15E45]">
             {t.home.reviewsLabel}
@@ -576,17 +611,37 @@ export const HomePage: React.FC = () => {
 
           {currentReview && (
             <>
-              <div className="border-t border-b border-[#DED6C6] py-14 md:py-16 space-y-8">
-                <blockquote className="font-serif italic text-[clamp(1.75rem,3.4vw,2.75rem)] leading-[1.28] text-[#20382F] text-balance">
-                  “{currentReview.reviewText[language]}”
-                </blockquote>
-                <div className="text-[11px] tracking-[0.18em] uppercase text-[#5C5850]">
-                  <span>{currentReview.guestName}</span>
-                  <span className="mx-2 opacity-40">/</span>
-                  <span>{currentReview.source}</span>
-                  <span className="mx-2 opacity-40">/</span>
-                  <span>{currentReview.date}</span>
-                </div>
+              <div
+                role="group"
+                aria-roledescription="carousel"
+                aria-label={t.home.reviewsLabel}
+                className="border-t border-b border-[#DED6C6] py-12 md:py-16 grid overflow-hidden"
+              >
+                {/* Invisible copies reserve the tallest quote so the controls never move */}
+                {approvedReviews.map((r) => (
+                  <ReviewQuote key={r.id} review={r} language={language} hidden />
+                ))}
+                <AnimatePresence mode="wait" initial={false} custom={reviewDir}>
+                  <motion.div
+                    key={currentReview.id}
+                    custom={reviewDir}
+                    variants={reviewSlide}
+                    initial="enter"
+                    animate="center"
+                    exit="leave"
+                    drag={approvedReviews.length > 1 ? 'x' : false}
+                    dragConstraints={{ left: 0, right: 0 }}
+                    dragElastic={0.35}
+                    onDragEnd={(_, info) => {
+                      if (info.offset.x < -56 || info.velocity.x < -450) stepReview(1);
+                      else if (info.offset.x > 56 || info.velocity.x > 450) stepReview(-1);
+                    }}
+                    aria-live="polite"
+                    className="[grid-area:1/1] self-center touch-pan-y cursor-grab active:cursor-grabbing"
+                  >
+                    <ReviewQuote review={currentReview} language={language} />
+                  </motion.div>
+                </AnimatePresence>
               </div>
 
               <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
@@ -599,10 +654,8 @@ export const HomePage: React.FC = () => {
                     <button
                       type="button"
                       aria-label={t.common.previous}
-                      onClick={() =>
-                        setReviewIdx((safeReviewIdx - 1 + approvedReviews.length) % approvedReviews.length)
-                      }
-                      className="text-[#1C1C1C]/70 hover:text-[#1C1C1C] cursor-pointer p-1 min-w-[36px] min-h-[36px] flex items-center justify-center"
+                      onClick={() => stepReview(-1)}
+                      className="text-[#1C1C1C]/70 hover:text-[#1C1C1C] cursor-pointer min-w-[44px] min-h-[44px] flex items-center justify-center"
                     >
                       <ArrowLeft className="w-4 h-4 stroke-[1.5]" />
                     </button>
@@ -612,8 +665,8 @@ export const HomePage: React.FC = () => {
                     <button
                       type="button"
                       aria-label={t.common.next}
-                      onClick={() => setReviewIdx((safeReviewIdx + 1) % approvedReviews.length)}
-                      className="text-[#1C1C1C]/70 hover:text-[#1C1C1C] cursor-pointer p-1 min-w-[36px] min-h-[36px] flex items-center justify-center"
+                      onClick={() => stepReview(1)}
+                      className="text-[#1C1C1C]/70 hover:text-[#1C1C1C] cursor-pointer min-w-[44px] min-h-[44px] flex items-center justify-center"
                     >
                       <ArrowRight className="w-4 h-4 stroke-[1.5]" />
                     </button>
@@ -626,16 +679,16 @@ export const HomePage: React.FC = () => {
       </section>
 
       {/* 12. Travel Guide — Editorial 3-Tier Salience Hierarchy */}
-      <section className="bg-[#FAF7F2] border-t border-[#DED6C6] py-28 md:py-36">
+      <section className="bg-[#FAF7F2] border-t border-[#DED6C6] py-20 md:py-36">
         <div className="max-w-[1440px] mx-auto px-6 md:px-12">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 border-b border-[#DED6C6] pb-6 mb-14">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 border-b border-[#DED6C6] pb-6 mb-10 md:mb-14">
             <div>
               <p className="text-[11px] tracking-[0.24em] uppercase text-[#A15E45] mb-3">
                 {t.home.guideLabel}
               </p>
-              <h2 className="font-serif text-[clamp(2.4rem,4.5vw,3.75rem)] leading-[1.05] text-[#1C1C1C]">
+              <LineReveal className="font-serif text-[clamp(2.4rem,4.5vw,3.75rem)] leading-[1.05] text-[#1C1C1C]">
                 {t.home.guideHeading}
-              </h2>
+              </LineReveal>
             </div>
             <Link
               to="/travel-guide"
@@ -654,29 +707,33 @@ export const HomePage: React.FC = () => {
                   to={`/travel-guide/${leadArticle.slug}`}
                   className="block aspect-[16/10] overflow-hidden editorial-image-zoom"
                 >
-                  <SafeImage
-                    src={getMediaItem(leadArticle.coverImageId)?.url}
-                    alt={leadArticle.title[language]}
-                    containerClassName="w-full h-full"
-                    className="w-full h-full object-cover"
-                  />
+                  <RevealMask className="h-full">
+                    <SafeImage
+                      src={getMediaItem(leadArticle.coverImageId)?.url}
+                      alt={leadArticle.title[language]}
+                      containerClassName="w-full h-full"
+                      className="w-full h-full object-cover"
+                    />
+                  </RevealMask>
                 </Link>
-                <p className="text-[11px] tracking-[0.16em] uppercase text-[#5C5850]">
-                  {leadArticle.category[language]} · {leadArticle.readMinutes} min read
-                </p>
-                <h3 className="font-serif text-3xl md:text-4xl text-[#1C1C1C] group-hover:text-[#A15E45] transition-colors leading-[1.12]">
-                  <Link to={`/travel-guide/${leadArticle.slug}`}>{leadArticle.title[language]}</Link>
-                </h3>
-                <p className="text-sm md:text-[15px] text-[#5C5850] leading-[1.7] max-w-xl">
-                  {leadArticle.excerpt[language]}
-                </p>
-                <Link
-                  to={`/travel-guide/${leadArticle.slug}`}
-                  className="editorial-link text-[11px] tracking-[0.18em] uppercase text-[#20382F] hover:text-[#A15E45]"
-                >
-                  <span>{t.home.readGuide}</span>
-                  <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
-                </Link>
+                <EditorialTextReveal className="space-y-5">
+                  <p className="text-[11px] tracking-[0.16em] uppercase text-[#5C5850]">
+                    {leadArticle.category[language]} · {leadArticle.readMinutes} min read
+                  </p>
+                  <h3 className="font-serif text-3xl md:text-4xl text-[#1C1C1C] group-hover:text-[#A15E45] transition-colors leading-[1.12]">
+                    <Link to={`/travel-guide/${leadArticle.slug}`}>{leadArticle.title[language]}</Link>
+                  </h3>
+                  <p className="text-sm md:text-[15px] text-[#5C5850] leading-[1.7] max-w-xl">
+                    {leadArticle.excerpt[language]}
+                  </p>
+                  <Link
+                    to={`/travel-guide/${leadArticle.slug}`}
+                    className="editorial-link text-[11px] tracking-[0.18em] uppercase text-[#20382F] hover:text-[#A15E45]"
+                  >
+                    <span>{t.home.readGuide}</span>
+                    <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                  </Link>
+                </EditorialTextReveal>
               </article>
 
               {/* Stacked Secondary Editorial Stories */}
@@ -687,22 +744,26 @@ export const HomePage: React.FC = () => {
                       to={`/travel-guide/${art.slug}`}
                       className="block aspect-[16/9] overflow-hidden editorial-image-zoom"
                     >
-                      <SafeImage
-                        src={getMediaItem(art.coverImageId)?.url}
-                        alt={art.title[language]}
-                        containerClassName="w-full h-full"
-                        className="w-full h-full object-cover"
-                      />
+                      <RevealMask className="h-full">
+                        <SafeImage
+                          src={getMediaItem(art.coverImageId)?.url}
+                          alt={art.title[language]}
+                          containerClassName="w-full h-full"
+                          className="w-full h-full object-cover"
+                        />
+                      </RevealMask>
                     </Link>
-                    <p className="text-[10px] tracking-[0.18em] uppercase text-[#5C5850]">
-                      {art.category[language]} · {art.readMinutes} min read
-                    </p>
-                    <h3 className="font-serif text-2xl text-[#1C1C1C] group-hover:text-[#A15E45] transition-colors leading-snug">
-                      <Link to={`/travel-guide/${art.slug}`}>{art.title[language]}</Link>
-                    </h3>
-                    <p className="text-sm text-[#5C5850] leading-relaxed line-clamp-2">
-                      {art.excerpt[language]}
-                    </p>
+                    <EditorialTextReveal className="space-y-4">
+                      <p className="text-[10px] tracking-[0.18em] uppercase text-[#5C5850]">
+                        {art.category[language]} · {art.readMinutes} min read
+                      </p>
+                      <h3 className="font-serif text-2xl text-[#1C1C1C] group-hover:text-[#A15E45] transition-colors leading-snug">
+                        <Link to={`/travel-guide/${art.slug}`}>{art.title[language]}</Link>
+                      </h3>
+                      <p className="text-sm text-[#5C5850] leading-relaxed line-clamp-2">
+                        {art.excerpt[language]}
+                      </p>
+                    </EditorialTextReveal>
                   </article>
                 ))}
               </div>
@@ -712,14 +773,16 @@ export const HomePage: React.FC = () => {
       </section>
 
       {/* 13. Final Architectural Booking Call-to-Action (Asymmetric) */}
-      <section className="relative py-28 md:py-40 overflow-hidden bg-[#20382F] text-[#F5F0E7]">
+      <section className="relative py-20 md:py-40 overflow-hidden bg-[#20382F] text-[#F5F0E7]">
         <div className="absolute inset-0">
-          <SafeImage
-            src={getMediaItem('media-hero-nepal')?.url}
-            alt="Evening ambiance in Kathmandu Valley"
-            containerClassName="w-full h-full"
-            className="w-full h-full object-cover opacity-30"
-          />
+          <ScrollZoom>
+            <SafeImage
+              src={getMediaItem('media-hero-nepal')?.url}
+              alt="Evening ambiance in Kathmandu Valley"
+              containerClassName="w-full h-full"
+              className="w-full h-full object-cover opacity-30"
+            />
+          </ScrollZoom>
           <div
             className="absolute inset-0"
             style={{
@@ -735,16 +798,16 @@ export const HomePage: React.FC = () => {
             <p className="text-[11px] tracking-[0.26em] uppercase text-[#C9A978]">
               {t.home.finalCtaLabel}
             </p>
-            <h2 className="font-serif text-[clamp(2.8rem,5.8vw,5.25rem)] leading-[1.02] text-balance">
+            <LineReveal className="font-serif text-[clamp(2.8rem,5.8vw,5.25rem)] leading-[1.02] text-balance">
               {t.home.finalCtaHeading}
-            </h2>
+            </LineReveal>
           </div>
 
-          <div className="lg:col-span-4 space-y-7 pb-1">
-            <p className="text-sm md:text-[15px] text-[#F5F0E7]/80 leading-[1.75]">
+          <EditorialTextReveal className="lg:col-span-4 space-y-7 pb-1">
+            <p data-reveal className="text-sm md:text-[15px] text-[#F5F0E7]/80 leading-[1.75]">
               {t.home.finalCtaBody}
             </p>
-            <div className="flex flex-wrap items-center gap-x-7 gap-y-4">
+            <div data-reveal className="flex flex-wrap items-center gap-x-7 gap-y-4">
               <SubtleHoverLift>
                 <Link
                   to="/booking"
@@ -762,7 +825,7 @@ export const HomePage: React.FC = () => {
                 <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
               </Link>
             </div>
-          </div>
+          </EditorialTextReveal>
         </div>
       </section>
     </div>

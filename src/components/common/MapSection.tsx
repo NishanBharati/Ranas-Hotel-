@@ -63,7 +63,7 @@ export const MapSection: React.FC<MapSectionProps> = ({
               <button
                 type="button"
                 onClick={() => setMapLoaded(true)}
-                className={`${accentClass} text-[#F5F0E7] px-7 py-3 text-[11px] tracking-[0.2em] uppercase hover:opacity-90 transition-opacity cursor-pointer whitespace-nowrap`}
+                className={`${accentClass} text-[#F5F0E7] px-7 min-h-[44px] text-[11px] tracking-[0.2em] uppercase hover:opacity-90 transition-opacity cursor-pointer whitespace-nowrap`}
               >
                 {labels.loadMap}
               </button>
@@ -82,12 +82,12 @@ export const MapSection: React.FC<MapSectionProps> = ({
           </span>
         </div>
 
-        <div className="flex flex-wrap items-center gap-5 shrink-0">
+        <div className="flex flex-wrap items-center gap-x-5 shrink-0">
           <a
             href={externalViewUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 text-[11px] tracking-[0.14em] uppercase text-[#1C1C1C] hover:text-[#A15E45] transition-colors whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 min-h-[44px] text-[11px] tracking-[0.14em] uppercase text-[#1C1C1C] hover:text-[#A15E45] transition-colors whitespace-nowrap"
           >
             <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
             <span>{labels.viewOnMap}</span>
@@ -96,7 +96,7 @@ export const MapSection: React.FC<MapSectionProps> = ({
             href={directionsUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 text-[11px] tracking-[0.14em] uppercase text-[#20382F] hover:text-[#A15E45] transition-colors whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 min-h-[44px] text-[11px] tracking-[0.14em] uppercase text-[#20382F] hover:text-[#A15E45] transition-colors whitespace-nowrap"
           >
             <Navigation className="w-3.5 h-3.5" aria-hidden="true" />
             <span>{labels.getDirections}</span>

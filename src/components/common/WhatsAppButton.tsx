@@ -66,7 +66,7 @@ export const WhatsAppButton: React.FC = () => {
                 type="button"
                 onClick={() => setOpen(false)}
                 aria-label={t.common.close}
-                className="min-w-[40px] min-h-[40px] -mt-1 -mr-2 flex items-center justify-center text-[#5C5850] hover:text-[#1C1C1C] cursor-pointer"
+                className="min-w-[44px] min-h-[44px] -mt-1 -mr-2 flex items-center justify-center text-[#5C5850] hover:text-[#1C1C1C] cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -121,7 +121,7 @@ export const WhatsAppButton: React.FC = () => {
         onClick={handleClick}
         aria-label={t.common.whatsappTitle}
         aria-expanded={open}
-        className="w-12 h-12 rounded-full bg-[#20382F] text-[#F5F0E7] border border-[#B18B55]/50 shadow-lg flex items-center justify-center hover:bg-[#152620] transition-colors cursor-pointer"
+        className="ml-auto w-12 h-12 rounded-full bg-[#20382F] text-[#F5F0E7] border border-[#B18B55]/50 shadow-lg flex items-center justify-center hover:bg-[#152620] transition-colors cursor-pointer"
       >
         {open ? <X className="w-5 h-5" /> : <MessageCircle className="w-5 h-5" />}
       </button>

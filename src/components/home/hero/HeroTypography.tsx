@@ -39,18 +39,18 @@ export const HeroTypography: React.FC<HeroTypographyProps> = ({
     <div
       data-hero-copy={scene.id}
       aria-hidden={!isActive}
-      className={`absolute inset-x-0 bottom-0 z-30 pb-20 sm:pb-24 lg:pb-20 xl:pb-24 pt-24 transition-none ${
+      className={`hero-copy-scrim absolute inset-x-0 bottom-0 pb-[84px] sm:pb-24 lg:pb-20 xl:pb-24 short:pb-[68px] ${
         isActive ? 'pointer-events-auto' : 'pointer-events-none'
-      }`}
+      } ${isFirstScene ? '' : 'invisible'}`}
     >
       <div className="max-w-[1440px] mx-auto px-6 md:px-10 xl:px-12">
         <div
-          className={`grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-end ${
+          className={`grid grid-cols-1 lg:grid-cols-12 short:grid-cols-12 gap-5 lg:gap-8 items-end ${
             isArrival ? '' : 'max-w-3xl lg:max-w-none'
           }`}
         >
           {/* Primary editorial headline block */}
-          <div className={isArrival ? 'lg:col-span-8' : 'lg:col-span-7'}>
+          <div className={isArrival ? 'lg:col-span-8 short:col-span-7' : 'lg:col-span-7 short:col-span-7'}>
             <p
               data-hero-stagger={scene.id}
               className="text-[11px] tracking-[0.26em] uppercase text-[#C9A978] mb-4"
@@ -61,8 +61,8 @@ export const HeroTypography: React.FC<HeroTypographyProps> = ({
             <HeadingTag
               className={`font-serif font-normal tracking-[-0.015em] text-[#F5F0E7] text-balance ${
                 isArrival
-                  ? 'text-[clamp(2.85rem,6.8vw,6.15rem)] leading-[0.98]'
-                  : 'text-[clamp(2.45rem,5.2vw,4.85rem)] leading-[1.01]'
+                  ? 'text-[clamp(2.85rem,6.8vw,6.15rem)] short:text-[2.6rem] leading-[0.98]'
+                  : 'text-[clamp(2.6rem,5.2vw,4.85rem)] short:text-[2.4rem] leading-[1.01]'
               }`}
             >
               {lines.map((line, i) => (
@@ -100,8 +100,8 @@ export const HeroTypography: React.FC<HeroTypographyProps> = ({
           {/* Supporting copy & scene-specific CTAs */}
           <div
             className={`${
-              isArrival ? 'lg:col-span-4' : 'lg:col-span-5 lg:max-w-md lg:justify-self-end'
-            } space-y-6 pb-1`}
+              isArrival ? 'lg:col-span-4 short:col-span-5' : 'lg:col-span-5 short:col-span-5 lg:max-w-md lg:justify-self-end'
+            } space-y-5 lg:space-y-6 pb-1`}
           >
             <p
               data-hero-stagger={scene.id}
@@ -128,7 +128,7 @@ export const HeroTypography: React.FC<HeroTypographyProps> = ({
                     <Link
                       to={scene.ctaTo}
                       tabIndex={isActive ? 0 : -1}
-                      className="editorial-link text-[11px] tracking-[0.2em] uppercase text-[#F5F0E7] hover:text-[#C9A978] whitespace-nowrap min-h-[40px]"
+                      className="editorial-link text-[11px] tracking-[0.2em] uppercase text-[#F5F0E7] hover:text-[#C9A978] whitespace-nowrap min-h-[44px]"
                     >
                       <span>{scene.ctaLabel[language]}</span>
                       <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
@@ -145,7 +145,7 @@ export const HeroTypography: React.FC<HeroTypographyProps> = ({
                         trackEvent('book_now_click', { location: scene.id });
                         onOpenBookingModal(scene.propertySlug);
                       }}
-                      className="editorial-link text-[11px] tracking-[0.2em] uppercase text-[#F5F0E7] hover:text-[#C9A978] whitespace-nowrap cursor-pointer min-h-[40px]"
+                      className="editorial-link text-[11px] tracking-[0.2em] uppercase text-[#F5F0E7] hover:text-[#C9A978] whitespace-nowrap cursor-pointer min-h-[44px]"
                     >
                       <span>{scene.secondaryCtaLabel[language]}</span>
                       <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
@@ -155,7 +155,7 @@ export const HeroTypography: React.FC<HeroTypographyProps> = ({
                       to={scene.secondaryCtaTo || '/booking'}
                       tabIndex={isActive ? 0 : -1}
                       onClick={() => trackEvent('book_now_click', { location: scene.id })}
-                      className="editorial-link text-[11px] tracking-[0.2em] uppercase text-[#F5F0E7] hover:text-[#C9A978] whitespace-nowrap min-h-[40px]"
+                      className="editorial-link text-[11px] tracking-[0.2em] uppercase text-[#F5F0E7] hover:text-[#C9A978] whitespace-nowrap min-h-[44px]"
                     >
                       <span>{scene.secondaryCtaLabel[language]}</span>
                       <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />

@@ -1,7 +1,5 @@
-import React, { useEffect, useRef } from 'react';
+import React from 'react';
 import { Link } from 'react-router-dom';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ArrowDownRight, ArrowRight } from 'lucide-react';
 import {
   HERO_SCRIM_GRADIENTS,
@@ -10,88 +8,38 @@ import {
 } from '../../../data/heroScenes';
 import type { Language } from '../../../types/hospitality';
 import { SafeImage } from '../../common/SafeImage';
-import { isReducedMotion } from '../../motion/MotionPrimitives';
 import { trackEvent } from '../../../services/seo';
 
-gsap.registerPlugin(ScrollTrigger);
-
-interface HeroMobileFallbackProps {
+interface HeroReducedMotionProps {
   scenes: HeroSceneConfig[];
   language: Language;
   headingOverrideLines?: string[];
   subheadingOverride?: string;
   onOpenBookingModal: (propertySlug?: 'patan' | 'nagarjun') => void;
   onSkipIntro: () => void;
-  /** True when rendered due to prefers-reduced-motion on desktop as well */
-  reducedMotionMode?: boolean;
 }
 
 /**
- * Intentionally art-directed vertical cinematic hero for mobile/tablet (< 1024px)
- * and users with prefers-reduced-motion enabled.
- * Zero heavy pinning, zero scroll trapping, immediate first-frame visibility, and full access
- * to all six storytelling chapters, property CTAs, and booking interactions.
+ * The six hero chapters as a plain vertical sequence, for prefers-reduced-motion users on any
+ * screen: no pinning, no scroll-linked motion, all content, links and booking actions intact.
  */
-export const HeroMobileFallback: React.FC<HeroMobileFallbackProps> = ({
+export const HeroReducedMotion: React.FC<HeroReducedMotionProps> = ({
   scenes,
   language,
   headingOverrideLines,
   subheadingOverride,
   onOpenBookingModal,
   onSkipIntro,
-  reducedMotionMode = false,
 }) => {
-  const rootRef = useRef<HTMLDivElement>(null);
   const openingScene = scenes[0];
   const storyScenes = scenes.slice(1, 5);
   const finaleScene = scenes[5];
-
-  useEffect(() => {
-    const root = rootRef.current;
-    if (reducedMotionMode || isReducedMotion() || !root || root.getClientRects().length === 0) return;
-
-    const ctx = gsap.context(() => {
-      const blocks = root.querySelectorAll<HTMLElement>('[data-mobile-scene]');
-      blocks.forEach((block) => {
-        if (block.getClientRects().length === 0) return;
-        const img = block.querySelector('img');
-        const text = block.querySelectorAll('[data-mobile-reveal]');
-        const tl = gsap.timeline({
-          scrollTrigger: {
-            trigger: block,
-            start: 'top 84%',
-            once: true,
-          },
-        });
-        if (img) {
-          tl.fromTo(img, { scale: 1.07 }, { scale: 1, duration: 1.05, ease: 'power3.out' }, 0);
-        }
-        if (text.length) {
-          tl.fromTo(
-            text,
-            { y: 18, opacity: 0 },
-            {
-              y: 0,
-              opacity: 1,
-              duration: 0.7,
-              stagger: 0.08,
-              ease: 'power3.out',
-              clearProps: 'transform,opacity',
-            },
-            0.08
-          );
-        }
-      });
-    }, rootRef);
-
-    return () => ctx.revert();
-  }, [reducedMotionMode]);
 
   const openingLines = headingOverrideLines ?? openingScene.headingLines[language];
   const openingDesc = subheadingOverride ?? openingScene.description[language];
 
   return (
-    <div ref={rootRef} className="bg-[#152620] text-[#F5F0E7]">
+    <div className="bg-[#152620] text-[#F5F0E7]">
       {/* Opening Full-Viewport Scene 01 — Always immediately visible */}
       <section className="relative min-h-[92svh] flex flex-col justify-end overflow-hidden bg-[#152620]">
         <div className="absolute inset-0">
@@ -170,7 +118,6 @@ export const HeroMobileFallback: React.FC<HeroMobileFallbackProps> = ({
       {storyScenes.map((scene) => (
         <section
           key={scene.id}
-          data-mobile-scene={scene.id}
           className="border-t border-[#F5F0E7]/10 bg-[#152620]"
         >
           <div className="relative aspect-[4/3] sm:aspect-[16/10] w-full overflow-hidden bg-[#152620]">
@@ -198,19 +145,16 @@ export const HeroMobileFallback: React.FC<HeroMobileFallbackProps> = ({
 
           <div className="max-w-[1440px] mx-auto px-5 sm:px-8 py-10 sm:py-14 space-y-4">
             <p
-              data-mobile-reveal
               className="text-[10px] sm:text-[11px] tracking-[0.24em] uppercase text-[#C9A978]"
             >
               {scene.eyebrow[language]}
             </p>
             <h2
-              data-mobile-reveal
               className="font-serif text-[clamp(2rem,6vw,3.25rem)] leading-[1.06] font-normal text-balance"
             >
               {scene.headingLines[language].join(' ')}
             </h2>
             <p
-              data-mobile-reveal
               className="text-sm sm:text-[15px] text-[#F5F0E7]/82 leading-[1.7] max-w-xl"
             >
               {scene.description[language]}
@@ -218,7 +162,6 @@ export const HeroMobileFallback: React.FC<HeroMobileFallbackProps> = ({
 
             {scene.facilities && scene.facilities.length > 0 && (
               <p
-                data-mobile-reveal
                 className="text-[11px] tracking-[0.16em] uppercase text-[#F5F0E7]/72 pt-1"
               >
                 {scene.facilities.map((f) => f[language]).join(' · ')}
@@ -226,7 +169,7 @@ export const HeroMobileFallback: React.FC<HeroMobileFallbackProps> = ({
             )}
 
             {scene.ctaLabel && scene.ctaTo && (
-              <div data-mobile-reveal className="pt-2">
+              <div className="pt-2">
                 <Link
                   to={scene.ctaTo}
                   className="editorial-link text-[11px] tracking-[0.2em] uppercase text-[#F5F0E7] hover:text-[#C9A978] min-h-[44px]"
@@ -242,7 +185,6 @@ export const HeroMobileFallback: React.FC<HeroMobileFallbackProps> = ({
 
       {/* Scene 06: Split-Panel Finale (Stacked on phone, side-by-side on tablet/reduced-desktop) */}
       <section
-        data-mobile-scene={finaleScene.id}
         className="border-t border-[#F5F0E7]/12 bg-[#152620]"
       >
         <div className="max-w-[1440px] mx-auto px-5 sm:px-8 pt-12 sm:pt-16 pb-8 space-y-4">
@@ -257,9 +199,7 @@ export const HeroMobileFallback: React.FC<HeroMobileFallbackProps> = ({
         </div>
 
         <div
-          className={`grid grid-cols-1 ${
-            reducedMotionMode ? 'md:grid-cols-2' : 'sm:grid-cols-2'
-          } border-t border-b border-[#F5F0E7]/14`}
+          className="grid grid-cols-1 md:grid-cols-2 border-t border-b border-[#F5F0E7]/14"
         >
           {SPLIT_FINALE_PANELS.map((panel, idx) => (
             <Link

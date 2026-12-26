@@ -1,11 +1,5 @@
 import type { Language, LocalizedText } from '../types/hospitality';
 
-export interface HeroCameraTransform {
-  scale: number;
-  xPercent?: number;
-  yPercent?: number;
-}
-
 export interface HeroImageSequenceConfig {
   /** Base folder or URL template, e.g. "/sequences/patan/frame_{index}.webp" */
   frameUrlTemplate: string;
@@ -42,9 +36,12 @@ export interface HeroSceneConfig {
   /** CSS object-position focal point */
   focalPoint: string;
   mobileFocalPoint?: string;
+  /**
+   * Portrait screens only show about a quarter of a landscape photo, so the camera travels across
+   * it instead: [from, to] is the horizontal centre of the view as a fraction of the image width.
+   */
+  portraitPan?: [number, number];
   transformOrigin?: string;
-  initialTransform: HeroCameraTransform;
-  finalTransform: HeroCameraTransform;
   /** Subtle directional scrim preset to protect typography luminance without crushing imagery */
   scrimVariant: 'arrival' | 'courtyard' | 'room-left' | 'match-cut' | 'apartment' | 'split';
 }
@@ -107,9 +104,8 @@ export const HERO_SCENES: HeroSceneConfig[] = [
     end: 0.15,
     focalPoint: '50% 48%',
     mobileFocalPoint: '50% 46%',
+    portraitPan: [0.5, 0.5],
     transformOrigin: '50% 56%',
-    initialTransform: { scale: 1.08, xPercent: 0, yPercent: 0 },
-    finalTransform: { scale: 1.24, xPercent: 0, yPercent: -2 },
     scrimVariant: 'arrival',
   },
   {
@@ -140,9 +136,8 @@ export const HERO_SCENES: HeroSceneConfig[] = [
     end: 0.32,
     focalPoint: '50% 50%',
     mobileFocalPoint: '50% 48%',
+    portraitPan: [0.5, 0.5],
     transformOrigin: '50% 48%',
-    initialTransform: { scale: 1.04, xPercent: 0, yPercent: 0 },
-    finalTransform: { scale: 1.13, xPercent: 0, yPercent: -1.5 },
     scrimVariant: 'courtyard',
   },
   {
@@ -178,9 +173,8 @@ export const HERO_SCENES: HeroSceneConfig[] = [
     end: 0.48,
     focalPoint: '60% 48%',
     mobileFocalPoint: '65% 48%',
+    portraitPan: [0.5, 0.8],
     transformOrigin: '72% 45%',
-    initialTransform: { scale: 1.03, xPercent: 0, yPercent: 0 },
-    finalTransform: { scale: 1.12, xPercent: -1.5, yPercent: 0 },
     scrimVariant: 'room-left',
   },
   {
@@ -211,9 +205,8 @@ export const HERO_SCENES: HeroSceneConfig[] = [
     end: 0.68,
     focalPoint: '62% 50%',
     mobileFocalPoint: '58% 48%',
-    transformOrigin: '72% 46%',
-    initialTransform: { scale: 1.08, xPercent: 1.5, yPercent: 0 },
-    finalTransform: { scale: 1.02, xPercent: -2.2, yPercent: 0 },
+    portraitPan: [0.7, 0.45],
+    transformOrigin: '50% 46%',
     scrimVariant: 'match-cut',
   },
   {
@@ -254,9 +247,8 @@ export const HERO_SCENES: HeroSceneConfig[] = [
     end: 0.85,
     focalPoint: '56% 52%',
     mobileFocalPoint: '52% 52%',
+    portraitPan: [0.48, 0.76],
     transformOrigin: '50% 50%',
-    initialTransform: { scale: 1.07, xPercent: 2.2, yPercent: 0 },
-    finalTransform: { scale: 1.01, xPercent: -1.8, yPercent: 0 },
     scrimVariant: 'apartment',
   },
   {
@@ -290,8 +282,6 @@ export const HERO_SCENES: HeroSceneConfig[] = [
     end: 1.0,
     focalPoint: '50% 50%',
     transformOrigin: '50% 50%',
-    initialTransform: { scale: 1.06, xPercent: 0, yPercent: 0 },
-    finalTransform: { scale: 1.0, xPercent: 0, yPercent: 0 },
     scrimVariant: 'split',
   },
 ];
@@ -368,28 +358,19 @@ export const HERO_SCRIM_GRADIENTS: Record<HeroSceneConfig['scrimVariant'], strin
     'linear-gradient(180deg, rgba(15,24,20,0.58) 0%, rgba(15,24,20,0.22) 32%, rgba(15,24,20,0.48) 72%, rgba(15,24,20,0.86) 100%)',
 };
 
-/**
- * Total pinned scroll length on desktop as a percentage of viewport height.
- * 460% gives ~5.6 viewports total travel for unhurried, responsive scrubbing across 6 scenes.
- */
-export const HERO_PIN_SCROLL_PERCENT = 460;
+/** On portrait screens the copy spans the full width, so every scene darkens from the bottom up. */
+export const HERO_SCRIM_PORTRAIT =
+  'linear-gradient(180deg, rgba(16,24,20,0.6) 0%, rgba(16,24,20,0.06) 22%, rgba(16,24,20,0.08) 44%, rgba(16,24,20,0.5) 68%, rgba(16,24,20,0.9) 100%)';
+
+/** Width / height of the scene photography; positions the portrait camera and doorway mask. */
+export const HERO_IMAGE_RATIO = 1376 / 768;
 
 /**
- * Shared architectural anchor coordinates for the Scene 03 -> Scene 04 signature window match-cut.
- * Both generated compositions align their dominant right-side window near this region.
+ * Scene 03 -> 04 window match-cut: the clip that frames the window before it opens to full screen.
+ * Portrait values line up with where the bedroom window sits once Scene 03 has panned to it.
+ * The hairline frame in CinematicHero uses the same numbers.
  */
 export const MATCH_CUT_WINDOW_INSET = {
-  /** Initial clip matching the tall right-side architectural window pane */
-  collapsed: 'inset(10% 10% 16% 58%)',
-  /** Expanded clip filling the full viewport seamlessly */
-  expanded: 'inset(0% 0% 0% 0%)',
-};
-
-/**
- * Centered doorway opening coordinates on Scene 01 (`hero_s01_patan_arrival`)
- * so Scene 02 expands directly out of the heritage entrance doorway.
- */
-export const DOORWAY_PORTAL_INSET = {
-  collapsed: 'inset(43% 45.2% 28% 45.2%)',
-  expanded: 'inset(0% 0% 0% 0%)',
+  landscape: 'inset(10% 10% 16% 58%)',
+  portrait: 'inset(12% 8% 26% 12%)',
 };

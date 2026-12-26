@@ -1,76 +1,31 @@
 import React, { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useRanas } from '../../context/RanasContext';
-import { isReducedMotion } from '../motion/MotionPrimitives';
+import { EditorialTextReveal } from '../motion/MotionPrimitives';
+import { gsap, withMotionTier } from '../motion/motionSystem';
 import { toSafeExternalUrl } from '../../utils/url';
-
-gsap.registerPlugin(ScrollTrigger);
 
 export const Footer: React.FC = () => {
   const { data, publishedProperties, language, setLanguage, t } = useRanas();
   const { generalContact, socialLinks } = data.settings;
-  const footerRef = useRef<HTMLElement>(null);
   const wordmarkRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const footerEl = footerRef.current;
-    if (isReducedMotion() || !footerEl || footerEl.getClientRects().length === 0) return;
-
-    const mm = gsap.matchMedia();
-    const ctx = gsap.context(() => {
-      const cols = footerEl.querySelectorAll('.footer-col-reveal');
-      if (cols.length > 0) {
-        const tl = gsap.timeline({
-          scrollTrigger: {
-            trigger: footerEl,
-            start: 'top 90%',
-            once: true,
-          },
-        });
-        tl.fromTo(
-          cols,
-          { y: 18, opacity: 0 },
-          {
-            y: 0,
-            opacity: 1,
-            duration: 0.75,
-            stagger: 0.07,
-            ease: 'power3.out',
-            clearProps: 'transform,opacity',
-          }
-        );
-      }
-    }, footerRef);
-
-    mm.add('(min-width: 768px)', () => {
-      const wordmarkEl = wordmarkRef.current;
-      if (!wordmarkEl || wordmarkEl.getClientRects().length === 0) return;
-      const wCtx = gsap.context(() => {
-        gsap.fromTo(
-          wordmarkEl,
-          { yPercent: 24, opacity: 0.4 },
-          {
-            yPercent: 0,
-            opacity: 1,
-            ease: 'none',
-            scrollTrigger: {
-              trigger: wordmarkEl,
-              start: 'top bottom',
-              end: 'bottom bottom',
-              scrub: 0.5,
-            },
-          }
-        );
-      }, footerRef);
-      return () => wCtx.revert();
-    });
-
-    return () => {
-      ctx.revert();
-      mm.revert();
-    };
+    const wordmark = wordmarkRef.current;
+    if (!wordmark) return;
+    return withMotionTier((tier) => {
+      gsap.from(wordmark, {
+        yPercent: 60,
+        opacity: 0.3,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: wordmark.parentElement,
+          start: 'top bottom',
+          end: 'bottom bottom',
+          scrub: tier.scrub,
+        },
+      });
+    }, wordmark);
   }, []);
 
   const safeSocials = {
@@ -84,10 +39,10 @@ export const Footer: React.FC = () => {
   );
 
   return (
-    <footer ref={footerRef} className="bg-[#152620] text-[#F5F0E7] pt-20 sm:pt-24 pb-[max(2.5rem,env(safe-area-inset-bottom))] overflow-hidden">
-      <div className="max-w-[1440px] mx-auto px-5 sm:px-6 md:px-12">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-12 pb-16 border-b border-[#F5F0E7]/12">
-          <div className="footer-col-reveal lg:col-span-4 space-y-5">
+    <footer className="bg-[#152620] text-[#F5F0E7] pt-16 sm:pt-24 pb-[max(2.5rem,env(safe-area-inset-bottom))] overflow-hidden">
+      <div className="max-w-[1440px] mx-auto px-6 md:px-12">
+        <EditorialTextReveal className="grid grid-cols-2 lg:grid-cols-12 gap-x-6 gap-y-10 md:gap-12 pb-12 md:pb-16 border-b border-[#F5F0E7]/12">
+          <div data-reveal className="max-md:col-span-2 lg:col-span-4 space-y-5">
             <p className="text-[11px] tracking-[0.24em] uppercase text-[#C9A978]">
               {data.settings.tagline[language]}
             </p>
@@ -98,7 +53,7 @@ export const Footer: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setLanguage('en')}
-                className={`cursor-pointer pb-0.5 border-b ${
+                className={`tap-area cursor-pointer pb-0.5 border-b ${
                   language === 'en' ? 'text-[#F5F0E7] border-current' : 'text-[#F5F0E7]/50 border-transparent hover:text-[#F5F0E7]'
                 }`}
               >
@@ -108,7 +63,7 @@ export const Footer: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setLanguage('ne')}
-                className={`cursor-pointer pb-0.5 border-b ${
+                className={`tap-area cursor-pointer pb-0.5 border-b ${
                   language === 'ne' ? 'text-[#F5F0E7] border-current' : 'text-[#F5F0E7]/50 border-transparent hover:text-[#F5F0E7]'
                 }`}
               >
@@ -117,11 +72,11 @@ export const Footer: React.FC = () => {
             </div>
           </div>
 
-          <div className="footer-col-reveal lg:col-span-3 space-y-4">
+          <div data-reveal className="lg:col-span-3 space-y-2 md:space-y-4">
             <h3 className="text-[10px] tracking-[0.24em] uppercase text-[#C9A978]">
               {t.footer.properties}
             </h3>
-            <ul className="space-y-3 text-sm text-[#F5F0E7]/80">
+            <ul className="pointer-coarse:[&_a]:inline-block pointer-coarse:[&_a]:py-3 pointer-fine:space-y-3 text-sm text-[#F5F0E7]/80">
               {publishedProperties.map((prop) => (
                 <li key={prop.id}>
                   <Link
@@ -145,11 +100,11 @@ export const Footer: React.FC = () => {
             </ul>
           </div>
 
-          <div className="footer-col-reveal lg:col-span-2 space-y-4">
+          <div data-reveal className="lg:col-span-2 space-y-2 md:space-y-4">
             <h3 className="text-[10px] tracking-[0.24em] uppercase text-[#C9A978]">
               {t.footer.explore}
             </h3>
-            <ul className="space-y-2.5 text-sm text-[#F5F0E7]/80">
+            <ul className="pointer-coarse:[&_a]:inline-block pointer-coarse:[&_a]:py-3 pointer-fine:space-y-2.5 text-sm text-[#F5F0E7]/80">
               <li><Link to="/facilities" className="hover:text-[#F5F0E7]">{t.nav.facilities}</Link></li>
               <li><Link to="/gallery" className="hover:text-[#F5F0E7]">{t.nav.gallery}</Link></li>
               <li><Link to="/nearby-attractions" className="hover:text-[#F5F0E7]">{t.nav.nearbyAttractions}</Link></li>
@@ -160,7 +115,7 @@ export const Footer: React.FC = () => {
             </ul>
           </div>
 
-          <div className="footer-col-reveal lg:col-span-3 space-y-4">
+          <div data-reveal className="max-md:col-span-2 lg:col-span-3 space-y-4">
             <h3 className="text-[10px] tracking-[0.24em] uppercase text-[#C9A978]">
               {t.footer.contact}
             </h3>
@@ -220,11 +175,11 @@ export const Footer: React.FC = () => {
               Airbnb · Booking.com · Agoda
             </div>
           </div>
-        </div>
+        </EditorialTextReveal>
 
         {/* Scroll-revealed architectural colophon wordmark */}
         <div className="py-8 sm:py-10 md:py-14 border-b border-[#F5F0E7]/12 overflow-hidden">
-          <div ref={wordmarkRef} className="will-change-transform">
+          <div ref={wordmarkRef}>
             <Link
               to="/"
               className="block font-serif text-[clamp(2.15rem,11.5vw,10.5rem)] leading-[0.88] tracking-[0.06em] text-[#F5F0E7]/90 hover:text-[#C9A978] transition-colors whitespace-nowrap select-none text-center"
@@ -237,11 +192,11 @@ export const Footer: React.FC = () => {
         <div className="pt-8 flex flex-col md:flex-row md:items-center justify-between gap-4 text-[11px] text-[#F5F0E7]/50">
           <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
             <span>© {new Date().getFullYear()} RANAS STAY. {t.footer.rights}</span>
-            <Link to="/privacy-policy" className="hover:text-[#F5F0E7]">{t.footer.privacy}</Link>
-            <Link to="/terms" className="hover:text-[#F5F0E7]">{t.footer.terms}</Link>
+            <Link to="/privacy-policy" className="tap-area hover:text-[#F5F0E7]">{t.footer.privacy}</Link>
+            <Link to="/terms" className="tap-area hover:text-[#F5F0E7]">{t.footer.terms}</Link>
           </div>
           {data.settings.demoNoticeEnabled && (
-            <p className="text-[#F5F0E7]/45 max-w-md md:text-right">{t.footer.demoNote}</p>
+            <p className="text-[#F5F0E7]/55 max-w-md md:text-right max-md:pr-14">{t.footer.demoNote}</p>
           )}
         </div>
       </div>

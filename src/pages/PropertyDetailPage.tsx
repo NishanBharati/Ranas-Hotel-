@@ -9,8 +9,10 @@ import { OTALinksPanel } from '../components/booking/OTALinksPanel';
 import { Lightbox } from '../components/common/Lightbox';
 import {
   EditorialTextReveal,
+  LineReveal,
   ParallaxFrame,
   RevealMask,
+  ScrollZoom,
   SubtleHoverLift,
 } from '../components/motion/MotionPrimitives';
 import { applySeoMeta, trackEvent } from '../services/seo';
@@ -111,34 +113,39 @@ export const PropertyDetailPage: React.FC = () => {
   const otherProperties = publishedProperties.filter((p) => p.id !== property.id);
 
   return (
-    <div className={`${palette.pageBg} ${palette.ink} pb-14 md:pb-0`}>
+    <div className={`${palette.pageBg} ${palette.ink}`}>
       {/* 1. Property-Specific Cinematic Hero */}
       <section className="relative min-h-[82svh] flex flex-col justify-end overflow-hidden bg-[#152620] text-[#F5F0E7]">
         <div className="absolute inset-0">
-          <SafeImage
-            src={heroMedia?.url}
-            alt={heroMedia?.alt[language] || property.displayName}
-            loading="eager"
-            containerClassName="w-full h-full"
-            className="w-full h-full object-cover"
-          />
+          {/* Slow push into the photo as the page scrolls on */}
+          <ScrollZoom from={1} to={1.16} start="top top">
+            <SafeImage
+              src={heroMedia?.url}
+              alt={heroMedia?.alt[language] || property.displayName}
+              loading="eager"
+              fetchPriority="high"
+              sizes="max(100vw, 120vh)"
+              containerClassName="w-full h-full"
+              className="w-full h-full object-cover"
+            />
+          </ScrollZoom>
           <div className="absolute inset-0" style={{ background: palette.heroOverlay }} />
         </div>
 
-        <div className="relative z-10 max-w-[1440px] mx-auto w-full px-6 md:px-12 pt-36 pb-14 md:pb-16">
+        <div className="hero-copy-scrim relative z-10 max-w-[1440px] mx-auto w-full px-6 md:px-12 pt-28 md:pt-36 pb-12 md:pb-16">
           <nav
             className="text-[11px] tracking-[0.18em] uppercase text-[#F5F0E7]/70 mb-8"
             aria-label="Breadcrumb"
           >
-            <Link to="/" className="hover:text-[#F5F0E7]">Home</Link>
+            <Link to="/" className="tap-area hover:text-[#F5F0E7]">Home</Link>
             <span className="mx-2 opacity-50">/</span>
-            <Link to="/properties" className="hover:text-[#F5F0E7]">Properties</Link>
+            <Link to="/properties" className="tap-area hover:text-[#F5F0E7]">Properties</Link>
             <span className="mx-2 opacity-50">/</span>
             <span className="text-[#C9A978]">{property.displayName}</span>
           </nav>
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
-            <div className="lg:col-span-8 space-y-4">
+          <EditorialTextReveal className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-end">
+            <div data-reveal className="lg:col-span-8 space-y-4">
               <p className="text-[11px] tracking-[0.26em] uppercase text-[#C9A978]">
                 {property.conceptLabel[language]}
                 {property.formerName ? ` · ${t.property.formerName} ${property.formerName}` : ''}
@@ -152,7 +159,7 @@ export const PropertyDetailPage: React.FC = () => {
               </p>
             </div>
 
-            <div className="lg:col-span-4 lg:text-right space-y-5">
+            <div data-reveal className="lg:col-span-4 lg:text-right space-y-5">
               <p className="text-sm text-[#F5F0E7]/80 leading-relaxed max-w-sm lg:ml-auto">
                 {property.tagline[language]}
               </p>
@@ -165,7 +172,7 @@ export const PropertyDetailPage: React.FC = () => {
                 </a>
               </SubtleHoverLift>
             </div>
-          </div>
+          </EditorialTextReveal>
         </div>
       </section>
 
@@ -184,7 +191,7 @@ export const PropertyDetailPage: React.FC = () => {
       </section>
 
       {/* 3. Art-Directed Editorial Story Spread */}
-      <section className="max-w-[1440px] mx-auto px-6 md:px-12 py-24 md:py-36">
+      <section className="max-w-[1440px] mx-auto px-6 md:px-12 py-16 md:py-36">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
           <EditorialTextReveal className="lg:col-span-5 space-y-7">
             <p data-reveal className={`text-[11px] tracking-[0.24em] uppercase ${palette.accentText}`}>
@@ -265,18 +272,18 @@ export const PropertyDetailPage: React.FC = () => {
       </section>
 
       {/* 4. Accommodations Showcase (Three Nagarjun Apartments or Editable Patan Heritage Rooms) */}
-      <section className={`${palette.bandAlt} border-t border-b ${palette.hairline} py-24 md:py-32`}>
+      <section className={`${palette.bandAlt} border-t border-b ${palette.hairline} py-16 md:py-32`}>
         <div className="max-w-[1440px] mx-auto px-6 md:px-12">
-          <div className={`flex flex-col md:flex-row md:items-end justify-between gap-6 border-b ${palette.hairline} pb-6 mb-14`}>
+          <div className={`flex flex-col md:flex-row md:items-end justify-between gap-6 border-b ${palette.hairline} pb-6 mb-10 md:mb-14`}>
             <div>
               <p className={`text-[11px] tracking-[0.24em] uppercase mb-2 ${palette.accentText}`}>
                 {t.property.accommodations}
               </p>
-              <h2 className="font-serif text-[clamp(2.3rem,4.2vw,3.75rem)] leading-[1.06]">
+              <LineReveal className="font-serif text-[clamp(2.3rem,4.2vw,3.75rem)] leading-[1.06]">
                 {property.slug === 'nagarjun'
                   ? 'Three Private 2BHK Apartments'
                   : 'Heritage Room Configurations'}
-              </h2>
+              </LineReveal>
             </div>
             <p className={`text-xs ${palette.muted} max-w-sm md:text-right`}>
               {property.slug === 'nagarjun'
@@ -298,32 +305,36 @@ export const PropertyDetailPage: React.FC = () => {
                       to={`/properties/${property.slug}/accommodation/${unit.slug}`}
                       className="block aspect-[4/3] overflow-hidden editorial-image-zoom"
                     >
-                      <SafeImage
-                        src={unitImg?.url}
-                        alt={unitImg?.alt[language] || unit.name[language]}
-                        containerClassName="w-full h-full"
-                        className="w-full h-full object-cover"
-                      />
+                      <RevealMask className="h-full">
+                        <SafeImage
+                          src={unitImg?.url}
+                          alt={unitImg?.alt[language] || unit.name[language]}
+                          containerClassName="w-full h-full"
+                          className="w-full h-full object-cover"
+                        />
+                      </RevealMask>
                     </Link>
 
-                    <div className="flex items-baseline justify-between gap-3 text-[11px] tracking-[0.14em] uppercase">
-                      <span className={palette.accentText}>
-                        {String(idx + 1).padStart(2, '0')} · {unit.unitType[language]}
-                      </span>
-                      {unit.isDemoUnit && (
-                        <span className={palette.muted}>{t.property.sampleBadge}</span>
-                      )}
-                    </div>
+                    <EditorialTextReveal className="space-y-5">
+                      <div className="flex items-baseline justify-between gap-3 text-[11px] tracking-[0.14em] uppercase">
+                        <span className={palette.accentText}>
+                          {String(idx + 1).padStart(2, '0')} · {unit.unitType[language]}
+                        </span>
+                        {unit.isDemoUnit && (
+                          <span className={palette.muted}>{t.property.sampleBadge}</span>
+                        )}
+                      </div>
 
-                    <h3 className="font-serif text-3xl leading-snug group-hover:opacity-75 transition-opacity">
-                      <Link to={`/properties/${property.slug}/accommodation/${unit.slug}`}>
-                        {unit.name[language]}
-                      </Link>
-                    </h3>
+                      <h3 className="font-serif text-3xl leading-snug group-hover:opacity-75 transition-opacity">
+                        <Link to={`/properties/${property.slug}/accommodation/${unit.slug}`}>
+                          {unit.name[language]}
+                        </Link>
+                      </h3>
 
-                    <p className={`text-sm ${palette.muted} leading-[1.7]`}>
-                      {unit.shortDescription[language]}
-                    </p>
+                      <p className={`text-sm ${palette.muted} leading-[1.7]`}>
+                        {unit.shortDescription[language]}
+                      </p>
+                    </EditorialTextReveal>
                   </div>
 
                   <div className={`mt-7 pt-5 border-t ${palette.hairline} space-y-5`}>
@@ -356,7 +367,7 @@ export const PropertyDetailPage: React.FC = () => {
                           setActiveFormUnitId(unit.id);
                           setBookingPrefill({ propertyId: property.id, unitId: unit.id });
                         }}
-                        className={`text-[11px] tracking-[0.18em] uppercase px-5 py-2.5 transition-colors ${palette.accentBtn}`}
+                        className={`text-[11px] tracking-[0.18em] uppercase px-5 min-h-[44px] inline-flex items-center transition-colors ${palette.accentBtn}`}
                       >
                         {t.home.enquireNow}
                       </a>
@@ -370,21 +381,21 @@ export const PropertyDetailPage: React.FC = () => {
       </section>
 
       {/* 5. Dark Atmospheric Signature Chapter — Wellness (Nagarjun) or Cultural Heritage (Patan) */}
-      <section className={`${palette.bandDark} text-[#F5F0E7] py-24 md:py-32`}>
+      <section className={`${palette.bandDark} text-[#F5F0E7] py-16 md:py-32`}>
         <div className="max-w-[1440px] mx-auto px-6 md:px-12 grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
           <div className="lg:col-span-6 space-y-6">
             <p className="text-[11px] tracking-[0.24em] uppercase text-[#C9A978]">
               {isHeritage ? 'Living Heritage & Comfort' : 'Facilities & Long-Stay Living'}
             </p>
-            <h2 className="font-serif text-[clamp(2.3rem,4.2vw,3.6rem)] leading-[1.06] text-balance">
+            <LineReveal className="font-serif text-[clamp(2.3rem,4.2vw,3.6rem)] leading-[1.06] text-balance">
               {isHeritage
                 ? 'Timeless Newari setting, thoughtful modern ease.'
                 : 'Built for unhurried family & extended stays.'}
-            </h2>
+            </LineReveal>
 
-            <div className="border-t border-[#F5F0E7]/20 divide-y divide-[#F5F0E7]/12 pt-1">
+            <EditorialTextReveal className="border-t border-[#F5F0E7]/20 divide-y divide-[#F5F0E7]/12 pt-1">
               {facilities.map((fac, idx) => (
-                <div key={fac.id} className="py-4 flex items-baseline gap-5">
+                <div key={fac.id} data-reveal className="py-4 flex items-baseline gap-5">
                   <span className="text-[11px] tabular-nums text-[#C9A978] shrink-0">
                     {String(idx + 1).padStart(2, '0')}
                   </span>
@@ -396,7 +407,7 @@ export const PropertyDetailPage: React.FC = () => {
                   </div>
                 </div>
               ))}
-            </div>
+            </EditorialTextReveal>
           </div>
 
           <div className="lg:col-span-6">
@@ -422,20 +433,20 @@ export const PropertyDetailPage: React.FC = () => {
       </section>
 
       {/* 6. Nearby Attractions & On-Demand Map */}
-      <section className="max-w-[1440px] mx-auto px-6 md:px-12 py-24 md:py-32">
+      <section className="max-w-[1440px] mx-auto px-6 md:px-12 py-16 md:py-32">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-14 items-start">
           <div className="lg:col-span-5 space-y-6">
             <div>
               <p className={`text-[11px] tracking-[0.24em] uppercase mb-2 ${palette.accentText}`}>
                 {t.property.attractions}
               </p>
-              <h2 className="font-serif text-4xl leading-[1.08]">
+              <LineReveal className="font-serif text-4xl leading-[1.08]">
                 {isHeritage ? 'Around Mangalbazar & Patan' : 'Nearby Landmarks (Approximate)'}
-              </h2>
+              </LineReveal>
             </div>
-            <div className={`divide-y ${palette.hairline} border-t border-b ${palette.hairline}`}>
+            <EditorialTextReveal className={`divide-y ${palette.hairline} border-t border-b ${palette.hairline}`}>
               {attractions.map((attr) => (
-                <div key={attr.id} className="py-5">
+                <div key={attr.id} data-reveal className="py-5">
                   <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1.5">
                     <h3 className="font-serif text-2xl">{attr.name[language]}</h3>
                     <span className={`text-xs tabular-nums shrink-0 ${palette.accentText}`}>
@@ -447,10 +458,10 @@ export const PropertyDetailPage: React.FC = () => {
                   </p>
                 </div>
               ))}
-            </div>
+            </EditorialTextReveal>
           </div>
 
-          <div className="lg:col-span-7 space-y-4">
+          <EditorialTextReveal className="lg:col-span-7 space-y-4">
             <p className={`text-[11px] tracking-[0.24em] uppercase ${palette.accentText}`}>
               {t.property.location}
             </p>
@@ -466,7 +477,7 @@ export const PropertyDetailPage: React.FC = () => {
                 mapDemoNotice: t.property.mapDemoNotice,
               }}
             />
-          </div>
+          </EditorialTextReveal>
         </div>
       </section>
 
@@ -474,12 +485,12 @@ export const PropertyDetailPage: React.FC = () => {
       {galleryItems.length > 0 && (
         <section className={`${palette.bandAlt} border-t border-b ${palette.hairline} py-20`}>
           <div className="max-w-[1440px] mx-auto px-6 md:px-12">
-            <div className="flex items-baseline justify-between mb-10">
+            <div className="flex items-baseline justify-between gap-4 mb-8 md:mb-10">
               <p className={`text-[11px] tracking-[0.24em] uppercase ${palette.accentText}`}>
                 Visual Journal · {property.displayName}
               </p>
               <Link to="/gallery" className={`editorial-link text-[11px] tracking-[0.18em] uppercase ${palette.ink}`}>
-                <span>All Photos</span>
+                <span className="whitespace-nowrap">All Photos</span>
                 <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
               </Link>
             </div>
@@ -492,12 +503,14 @@ export const PropertyDetailPage: React.FC = () => {
                   className="group text-left cursor-pointer"
                 >
                   <div className="aspect-[4/3] overflow-hidden editorial-image-zoom">
-                    <SafeImage
-                      src={item.url}
-                      alt={item.alt[language]}
-                      containerClassName="w-full h-full"
-                      className="w-full h-full object-cover"
-                    />
+                    <RevealMask className="h-full" delay={(idx % 3) * 0.1}>
+                      <SafeImage
+                        src={item.url}
+                        alt={item.alt[language]}
+                        containerClassName="w-full h-full"
+                        className="w-full h-full object-cover"
+                      />
+                    </RevealMask>
                   </div>
                   <p className={`text-xs font-serif italic mt-2.5 ${palette.muted}`}>
                     Fig. {String(idx + 1).padStart(2, '0')} — {item.title[language]}
@@ -512,7 +525,7 @@ export const PropertyDetailPage: React.FC = () => {
       {/* 8. Direct Booking Enquiry & OTA Options */}
       <section
         id="enquire"
-        className="max-w-[1440px] mx-auto px-6 md:px-12 py-24 md:py-32 scroll-mt-24"
+        className="max-w-[1440px] mx-auto px-6 md:px-12 py-16 md:py-32 scroll-mt-24"
       >
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
           <div className="lg:col-span-8">
@@ -566,15 +579,17 @@ export const PropertyDetailPage: React.FC = () => {
       {otherProperties.length > 0 && (
         <section className={`${palette.bandDark} text-[#F5F0E7] py-20`}>
           <div className="max-w-[1440px] mx-auto px-6 md:px-12 flex flex-col md:flex-row md:items-center justify-between gap-8">
-            <div>
-              <p className="text-[11px] tracking-[0.24em] uppercase text-[#C9A978] mb-2">
+            <EditorialTextReveal>
+              <p data-reveal className="text-[11px] tracking-[0.24em] uppercase text-[#C9A978] mb-2">
                 {t.property.otherStays}
               </p>
-              <h2 className="font-serif text-4xl md:text-5xl">{otherProperties[0].displayName}</h2>
-              <p className="text-sm text-[#F5F0E7]/75 mt-2 max-w-xl">
+              <h2 data-reveal className="font-serif text-4xl md:text-5xl">
+                {otherProperties[0].displayName}
+              </h2>
+              <p data-reveal className="text-sm text-[#F5F0E7]/75 mt-2 max-w-xl">
                 {otherProperties[0].shortDescription[language]}
               </p>
-            </div>
+            </EditorialTextReveal>
             <Link
               to={`/properties/${otherProperties[0].slug}`}
               className="editorial-link text-[11px] tracking-[0.2em] uppercase text-[#F5F0E7] hover:text-[#C9A978] whitespace-nowrap shrink-0"
@@ -587,13 +602,13 @@ export const PropertyDetailPage: React.FC = () => {
       )}
 
       {/* Subtle Mobile Quick-Enquire Bar (compact, safe-area aware) */}
-      <div className={`md:hidden fixed bottom-0 left-0 right-0 z-30 min-h-14 pb-[env(safe-area-inset-bottom)] px-4 sm:px-5 flex items-center justify-between border-t ${palette.hairline} ${palette.pageBg}/97 backdrop-blur-sm`}>
+      <div className={`quick-enquire-bar md:hidden fixed bottom-0 left-0 right-0 z-30 min-h-14 pt-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom))] px-4 sm:px-5 flex items-center justify-between border-t ${palette.hairline} ${palette.pageBg}`}>
         <span className="text-[10px] tracking-[0.14em] uppercase truncate pr-3">
           {property.slug === 'patan' ? 'Patan Heritage' : 'Nagarjun 2BHK'}
         </span>
         <a
           href="#enquire"
-          className={`min-h-[38px] inline-flex items-center px-5 py-2 text-[10px] tracking-[0.18em] uppercase whitespace-nowrap ${palette.accentBtn}`}
+          className={`min-h-[44px] inline-flex items-center px-5 text-[10px] tracking-[0.18em] uppercase whitespace-nowrap ${palette.accentBtn}`}
         >
           {t.home.enquireNow}
         </a>

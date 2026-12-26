@@ -12,6 +12,7 @@ import {
   isValidEmail,
   isValidPhone,
 } from '../../utils/bookingDates';
+import { scrollToTarget } from '../../utils/scroll';
 import { SafeImage } from '../common/SafeImage';
 
 interface EnquiryFormProps {
@@ -83,6 +84,18 @@ export const EnquiryForm: React.FC<EnquiryFormProps> = ({
   const [submitting, setSubmitting] = useState(false);
   const [submittedRecord, setSubmittedRecord] = useState<BookingEnquiry | null>(null);
   const submitTimerRef = useRef<number | null>(null);
+  const topRef = useRef<HTMLDivElement>(null);
+  const firstRender = useRef(true);
+
+  // Steps differ in height: on phones the next one would otherwise open scrolled past its start
+  useEffect(() => {
+    if (firstRender.current) {
+      firstRender.current = false;
+      return;
+    }
+    const top = topRef.current;
+    if (top && top.getBoundingClientRect().top < 0) scrollToTarget(top);
+  }, [step, submittedRecord]);
 
   useEffect(() => {
     return () => {
@@ -218,9 +231,10 @@ export const EnquiryForm: React.FC<EnquiryFormProps> = ({
   if (submittedRecord) {
     return (
       <div
+        ref={topRef}
         role="status"
         aria-live="polite"
-        className="border border-[#20382F]/30 bg-[#FAF7F2] p-8 md:p-10 space-y-7"
+        className="border border-[#20382F]/30 bg-[#FAF7F2] p-6 md:p-10 space-y-7 scroll-mt-24"
       >
         <div className="flex items-start gap-4">
           <CheckCircle2 className="w-6 h-6 text-[#20382F] shrink-0 mt-1" aria-hidden="true" />
@@ -311,7 +325,7 @@ export const EnquiryForm: React.FC<EnquiryFormProps> = ({
       className="border border-[#DED6C6] bg-[#FAF7F2] p-5 sm:p-6 md:p-10 space-y-8"
     >
       {/* Header & Honest Demo Notice */}
-      <div className="border-b border-[#DED6C6] pb-5 space-y-2">
+      <div ref={topRef} className="scroll-mt-28 border-b border-[#DED6C6] pb-5 space-y-2">
         <div className="flex flex-wrap items-baseline justify-between gap-3">
           <h3 className="font-serif text-3xl text-[#1C1C1C]">{t.booking.formTitle}</h3>
           <span className="text-[10px] tracking-[0.2em] uppercase text-[#A15E45]">
@@ -537,7 +551,7 @@ export const EnquiryForm: React.FC<EnquiryFormProps> = ({
               <button
                 type="button"
                 onClick={handleNextFrom1}
-                className="bg-[#20382F] text-[#F5F0E7] hover:bg-[#A15E45] transition-colors px-8 py-3.5 text-[11px] tracking-[0.18em] uppercase inline-flex items-center gap-2 cursor-pointer"
+                className="bg-[#20382F] text-[#F5F0E7] hover:bg-[#A15E45] transition-colors px-8 py-3.5 text-[11px] tracking-[0.18em] uppercase inline-flex items-center justify-center gap-2 cursor-pointer max-sm:w-full min-h-[48px]"
               >
                 <span>Continue to Guest Details</span>
                 <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
@@ -636,7 +650,7 @@ export const EnquiryForm: React.FC<EnquiryFormProps> = ({
               <button
                 type="button"
                 onClick={() => setStep(1)}
-                className="inline-flex items-center gap-1.5 text-[11px] tracking-[0.16em] uppercase text-[#5C5850] hover:text-[#1C1C1C] cursor-pointer"
+                className="inline-flex items-center gap-1.5 min-h-[44px] text-[11px] tracking-[0.16em] uppercase text-[#5C5850] hover:text-[#1C1C1C] cursor-pointer"
               >
                 <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>Back to Stay</span>
@@ -644,7 +658,7 @@ export const EnquiryForm: React.FC<EnquiryFormProps> = ({
               <button
                 type="button"
                 onClick={handleNextFrom2}
-                className="bg-[#20382F] text-[#F5F0E7] hover:bg-[#A15E45] transition-colors px-8 py-3.5 text-[11px] tracking-[0.18em] uppercase inline-flex items-center gap-2 cursor-pointer"
+                className="bg-[#20382F] text-[#F5F0E7] hover:bg-[#A15E45] transition-colors px-8 py-3.5 text-[11px] tracking-[0.18em] uppercase inline-flex items-center justify-center gap-2 cursor-pointer max-sm:w-full min-h-[48px]"
               >
                 <span>Review Enquiry</span>
                 <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
@@ -714,7 +728,7 @@ export const EnquiryForm: React.FC<EnquiryFormProps> = ({
             </div>
 
             <div>
-              <label className="flex items-start gap-3 text-xs text-[#5C5850] cursor-pointer">
+              <label className="flex items-start gap-3 py-2 text-xs text-[#5C5850] cursor-pointer">
                 <input
                   type="checkbox"
                   checked={consent}
@@ -722,7 +736,7 @@ export const EnquiryForm: React.FC<EnquiryFormProps> = ({
                     setConsent(e.target.checked);
                     setErrors((prev) => ({ ...prev, consent: '' }));
                   }}
-                  className="mt-0.5 accent-[#20382F] w-4 h-4 shrink-0"
+                  className="mt-0.5 accent-[#20382F] w-5 h-5 shrink-0"
                 />
                 <span className="leading-relaxed">{t.booking.consentLabel}</span>
               </label>
@@ -739,7 +753,7 @@ export const EnquiryForm: React.FC<EnquiryFormProps> = ({
               <button
                 type="button"
                 onClick={() => setStep(2)}
-                className="inline-flex items-center gap-1.5 text-[11px] tracking-[0.16em] uppercase text-[#5C5850] hover:text-[#1C1C1C] cursor-pointer"
+                className="inline-flex items-center gap-1.5 min-h-[44px] text-[11px] tracking-[0.16em] uppercase text-[#5C5850] hover:text-[#1C1C1C] cursor-pointer"
               >
                 <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>Edit Details</span>

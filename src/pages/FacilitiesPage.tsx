@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useRanas } from '../context/RanasContext';
 import { SafeImage } from '../components/common/SafeImage';
+import { EditorialTextReveal, RevealMask } from '../components/motion/MotionPrimitives';
 import { applySeoMeta } from '../services/seo';
 
 export const FacilitiesPage: React.FC = () => {
@@ -24,14 +25,14 @@ export const FacilitiesPage: React.FC = () => {
   return (
     <div className="pt-28 md:pt-36 pb-24 bg-[#F5F0E7] text-[#1C1C1C]">
       <div className="max-w-[1440px] mx-auto px-6 md:px-10">
-        <div className="max-w-2xl mb-12">
-          <p className="text-xs tracking-[0.22em] uppercase text-[#A15E45] mb-3">
+        <EditorialTextReveal className="max-w-2xl mb-12">
+          <p data-reveal className="text-xs tracking-[0.22em] uppercase text-[#A15E45] mb-3">
             {t.home.facilitiesLabel}
           </p>
-          <h1 className="font-serif text-4xl sm:text-5xl md:text-6xl leading-[1.06]">
+          <h1 data-reveal className="font-serif text-4xl sm:text-5xl md:text-6xl leading-[1.06]">
             {t.home.facilitiesHeading}
           </h1>
-        </div>
+        </EditorialTextReveal>
 
         <div
           className="flex flex-nowrap md:flex-wrap gap-6 border-b border-[#DED6C6] pb-3 mb-12 overflow-x-auto no-scrollbar"
@@ -65,9 +66,13 @@ export const FacilitiesPage: React.FC = () => {
           ))}
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 border-t border-[#1C1C1C]/20 mb-24">
+        <EditorialTextReveal
+          key={filter}
+          stagger={0.05}
+          className="grid grid-cols-1 md:grid-cols-2 border-t border-[#1C1C1C]/20 mb-14 md:mb-24"
+        >
           {list.map((fac, idx) => (
-            <div key={fac.id} className="py-8 md:pr-12 border-b border-[#DED6C6] flex items-baseline gap-6">
+            <div key={fac.id} data-reveal className="py-6 md:py-8 md:pr-12 border-b border-[#DED6C6] flex items-baseline gap-6">
               <span className="text-[11px] tabular-nums text-[#B18B55] shrink-0">
                 {String(idx + 1).padStart(2, '0')}
               </span>
@@ -83,19 +88,21 @@ export const FacilitiesPage: React.FC = () => {
               </div>
             </div>
           ))}
-        </div>
+        </EditorialTextReveal>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {['media-nagarjun-kitchen', 'media-nagarjun-sauna', 'media-patan-suite'].map((id) => {
             const media = getMediaItem(id);
             return (
               <div key={id}>
-                <SafeImage
-                  src={media?.url}
-                  alt={media?.alt[language] || 'Facility feature'}
-                  containerClassName="aspect-[4/3] overflow-hidden"
-                  className="w-full h-full object-cover"
-                />
+                <RevealMask>
+                  <SafeImage
+                    src={media?.url}
+                    alt={media?.alt[language] || 'Facility feature'}
+                    containerClassName="aspect-[4/3] overflow-hidden"
+                    className="w-full h-full object-cover"
+                  />
+                </RevealMask>
                 <p className="font-serif text-xl mt-3">{media?.title[language]}</p>
                 <p className="text-xs text-[#5C5850] mt-1">{media?.caption[language]}</p>
               </div>

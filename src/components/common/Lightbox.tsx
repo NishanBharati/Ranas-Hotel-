@@ -2,6 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 import type { MediaAsset, Language } from '../../types/hospitality';
+import { useDialog } from '../../utils/scroll';
 import { SafeImage } from './SafeImage';
 
 interface LightboxProps {
@@ -24,15 +25,12 @@ export const Lightbox: React.FC<LightboxProps> = ({
   const isOpen = activeIndex !== null && items[activeIndex] !== undefined;
   const activeItem = isOpen ? items[activeIndex] : null;
   const touchStartX = useRef<number | null>(null);
-  const closeBtnRef = useRef<HTMLButtonElement | null>(null);
-  const prevFocusRef = useRef<HTMLElement | null>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useDialog(isOpen, dialogRef, onClose);
 
   useEffect(() => {
     if (!isOpen) return;
-    prevFocusRef.current = document.activeElement as HTMLElement | null;
-    const focusTimer = window.setTimeout(() => closeBtnRef.current?.focus(), 20);
     const handleKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
       if (e.key === 'ArrowRight' && activeIndex !== null) {
         onChangeIndex((activeIndex + 1) % items.length);
       }
@@ -40,26 +38,20 @@ export const Lightbox: React.FC<LightboxProps> = ({
         onChangeIndex((activeIndex - 1 + items.length) % items.length);
       }
     };
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
     window.addEventListener('keydown', handleKey);
-    return () => {
-      window.clearTimeout(focusTimer);
-      document.body.style.overflow = prevOverflow;
-      window.removeEventListener('keydown', handleKey);
-      prevFocusRef.current?.focus?.();
-    };
-  }, [isOpen, activeIndex, items.length, onClose, onChangeIndex]);
+    return () => window.removeEventListener('keydown', handleKey);
+  }, [isOpen, activeIndex, items.length, onChangeIndex]);
 
   return (
     <AnimatePresence>
       {isOpen && activeItem && activeIndex !== null && (
         <motion.div
+          ref={dialogRef}
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.25 }}
-          className="fixed inset-0 z-[90] bg-[#152620]/96 flex flex-col justify-between p-4 pb-[max(1rem,env(safe-area-inset-bottom))] md:p-8 text-[#F5F0E7]"
+          className="fixed inset-0 z-[90] bg-[#152620]/96 flex flex-col justify-between p-4 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))] md:p-8 text-[#F5F0E7]"
           role="dialog"
           aria-modal="true"
           aria-label={activeItem.title[language]}
@@ -74,7 +66,6 @@ export const Lightbox: React.FC<LightboxProps> = ({
               {activeItem.isConceptPlaceholder ? ` · ${conceptLabel}` : ''}
             </div>
             <button
-              ref={closeBtnRef}
               type="button"
               onClick={onClose}
               aria-label="Close lightbox"
@@ -85,7 +76,7 @@ export const Lightbox: React.FC<LightboxProps> = ({
           </div>
 
           <div
-            className="relative flex-1 flex items-center justify-center my-4 min-h-0"
+            className="relative flex-1 flex items-center justify-center my-4 min-h-0 touch-pan-y"
             onClick={(e) => e.stopPropagation()}
             onTouchStart={(e) => {
               touchStartX.current = e.touches[0]?.clientX ?? null;
@@ -117,22 +108,23 @@ export const Lightbox: React.FC<LightboxProps> = ({
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.25 }}
-              className="max-w-5xl w-full max-h-[70vh] flex items-center justify-center"
+              className="max-w-5xl w-full max-h-[70svh] short:max-h-[52svh] flex items-center justify-center"
             >
               {activeItem.type === 'video' ? (
                 <video
                   src={activeItem.url}
                   poster={activeItem.posterUrl}
                   controls
-                  className="max-h-[70vh] max-w-full"
+                  className="max-h-[70svh] short:max-h-[52svh] max-w-full"
                 />
               ) : (
                 <SafeImage
                   src={activeItem.url}
                   alt={activeItem.alt[language]}
                   loading="eager"
-                  containerClassName="max-h-[70vh] w-full flex items-center justify-center"
-                  className="max-h-[70vh] w-auto object-contain mx-auto"
+                  sizes="100vw"
+                  containerClassName="max-h-[70svh] short:max-h-[52svh] w-full flex items-center justify-center"
+                  className="max-h-[70svh] short:max-h-[52svh] w-auto object-contain mx-auto"
                 />
               )}
             </motion.div>
@@ -152,7 +144,7 @@ export const Lightbox: React.FC<LightboxProps> = ({
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 max-w-5xl mx-auto w-full" onClick={(e) => e.stopPropagation()}>
             <div>
               <h3 className="font-serif text-2xl md:text-3xl">{activeItem.title[language]}</h3>
-              <p className="text-sm text-[#F5F0E7]/75 mt-1">{activeItem.caption[language]}</p>
+              <p className="text-sm text-[#F5F0E7]/75 mt-1 short:hidden">{activeItem.caption[language]}</p>
             </div>
             {items.length > 1 && (
               <div className="flex sm:hidden items-center gap-3 w-full">

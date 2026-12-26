@@ -3,6 +3,7 @@ import { Maximize2, Play } from 'lucide-react';
 import { useRanas } from '../context/RanasContext';
 import type { MediaCategory } from '../types/hospitality';
 import { SafeImage } from '../components/common/SafeImage';
+import { EditorialTextReveal, RevealMask } from '../components/motion/MotionPrimitives';
 import { Lightbox } from '../components/common/Lightbox';
 import { applySeoMeta } from '../services/seo';
 
@@ -41,15 +42,15 @@ export const GalleryPage: React.FC = () => {
   return (
     <div className="pt-28 md:pt-36 pb-24 bg-[#F5F0E7] text-[#1C1C1C]">
       <div className="max-w-[1440px] mx-auto px-6 md:px-10">
-        <div className="max-w-2xl mb-10">
-          <p className="text-xs tracking-[0.22em] uppercase text-[#A15E45] mb-3">
+        <EditorialTextReveal className="max-w-2xl mb-10">
+          <p data-reveal className="text-xs tracking-[0.22em] uppercase text-[#A15E45] mb-3">
             {t.home.galleryLabel}
           </p>
-          <h1 className="font-serif text-4xl sm:text-5xl md:text-6xl leading-[1.06]">
+          <h1 data-reveal className="font-serif text-4xl sm:text-5xl md:text-6xl leading-[1.06]">
             {t.home.galleryHeading}
           </h1>
-          <p className="text-sm text-[#5C5850] mt-3">{t.home.galleryConceptNote}</p>
-        </div>
+          <p data-reveal className="text-sm text-[#5C5850] mt-3">{t.home.galleryConceptNote}</p>
+        </EditorialTextReveal>
 
         <div className="flex flex-nowrap md:flex-wrap gap-x-6 gap-y-2 border-b border-[#DED6C6] pb-3 mb-12 overflow-x-auto no-scrollbar" role="tablist">
           {CATS.map((c) => (
@@ -69,7 +70,10 @@ export const GalleryPage: React.FC = () => {
         </div>
 
         {items.length > 0 ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-10 gap-y-14">
+          <div
+            key={cat}
+            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 md:gap-x-10 gap-y-10 md:gap-y-14"
+          >
             {items.map((item, idx) => (
               <button
                 key={item.id}
@@ -78,13 +82,15 @@ export const GalleryPage: React.FC = () => {
                 className="group text-left cursor-pointer"
               >
                 <div className="relative aspect-[4/3] overflow-hidden editorial-image-zoom bg-[#20382F]/10">
-                  <SafeImage
-                    src={item.type === 'video' ? item.posterUrl : item.url}
-                    alt={item.alt[language]}
-                    containerClassName="w-full h-full"
-                    className="w-full h-full object-cover"
-                  />
-                  <span className="absolute bottom-3 right-3 w-9 h-9 bg-[#152620]/80 text-[#F5F0E7] flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                  <RevealMask className="h-full" delay={(idx % 3) * 0.08}>
+                    <SafeImage
+                      src={item.type === 'video' ? item.posterUrl : item.url}
+                      alt={item.alt[language]}
+                      containerClassName="w-full h-full"
+                      className="w-full h-full object-cover"
+                    />
+                  </RevealMask>
+                  <span className="absolute bottom-3 right-3 w-9 h-9 bg-[#152620]/80 text-[#F5F0E7] flex items-center justify-center opacity-0 group-hover:opacity-100 pointer-coarse:opacity-100 transition-opacity">
                     {item.type === 'video' ? <Play className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
                   </span>
                 </div>

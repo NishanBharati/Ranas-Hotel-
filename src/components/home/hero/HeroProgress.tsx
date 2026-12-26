@@ -15,6 +15,7 @@ interface HeroProgressProps {
 
 /**
  * Subtle luxury bottom progress bar for the pinned cinematic hero.
+ * Right padding keeps Skip Intro clear of the floating WhatsApp button.
  * Displays `01 / 06`, current property label, hairline progress fill, interactive chapter steps,
  * an initial `SCROLL TO DISCOVER` cue that dissolves once scrolling begins, and `Skip Intro`.
  */
@@ -37,20 +38,20 @@ export const HeroProgress: React.FC<HeroProgressProps> = ({
       className="absolute bottom-0 inset-x-0 z-40 pointer-events-none"
       aria-label="Hero journey progress"
     >
-      <div className="max-w-[1440px] mx-auto px-6 md:px-10 xl:px-12 pb-5 pt-4 border-t border-[#F5F0E7]/15 flex items-center justify-between gap-4 text-[10px] tracking-[0.22em] uppercase text-[#F5F0E7]/78">
+      <div className="max-w-[1440px] mx-auto pl-6 md:pl-10 xl:pl-12 pr-[84px] min-[1600px]:pr-12 pb-3 lg:pb-5 pt-2 lg:pt-4 short:py-1 border-t border-[#F5F0E7]/15 flex items-center justify-between gap-4 text-[10px] tracking-[0.22em] uppercase text-[#F5F0E7]/78">
         {/* Left: Scene counter + hairline progress track + property label */}
-        <div className="flex items-center gap-4 min-w-0">
+        <div className="flex items-center gap-4 min-w-0 max-sm:flex-1">
           <span className="tabular-nums text-[#F5F0E7] whitespace-nowrap shrink-0">
             {activeScene.indexLabel} / {String(scenes.length).padStart(2, '0')}
           </span>
 
           <div
-            className="hidden sm:block relative w-24 md:w-36 lg:w-44 h-px bg-[#F5F0E7]/25 overflow-hidden shrink-0"
+            className="relative flex-1 sm:flex-none sm:w-24 md:w-36 lg:w-44 h-px bg-[#F5F0E7]/25 overflow-hidden"
             aria-hidden="true"
           >
             <div
               ref={progressLineRef}
-              className="absolute inset-0 bg-[#C9A978] origin-left will-change-transform"
+              className="absolute inset-0 bg-[#C9A978] origin-left"
               style={{ transform: 'scaleX(0.06)' }}
             />
           </div>
@@ -105,7 +106,7 @@ export const HeroProgress: React.FC<HeroProgressProps> = ({
           <button
             type="button"
             onClick={onSkipIntro}
-            className="inline-flex items-center gap-1.5 text-[#C9A978] hover:text-[#F5F0E7] transition-colors cursor-pointer whitespace-nowrap min-h-[32px]"
+            className="inline-flex items-center gap-1.5 text-[#C9A978] hover:text-[#F5F0E7] transition-colors cursor-pointer whitespace-nowrap min-h-[44px] lg:min-h-[32px]"
           >
             <span>{skipLabel}</span>
             <ArrowDownRight className="w-3.5 h-3.5" aria-hidden="true" />

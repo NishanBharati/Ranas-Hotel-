@@ -1,9 +1,16 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ChevronDown, Menu, X } from 'lucide-react';
+import { ChevronDown } from 'lucide-react';
 import { useRanas } from '../../context/RanasContext';
 import { trackEvent } from '../../services/seo';
+import { useDialog } from '../../utils/scroll';
+
+const menuList = { open: { transition: { staggerChildren: 0.045, delayChildren: 0.14 } } };
+const menuItem = {
+  closed: { opacity: 0, y: 22 },
+  open: { opacity: 1, y: 0, transition: { duration: 0.5, ease: [0.16, 1, 0.3, 1] as const } },
+};
 
 export const Navbar: React.FC = () => {
   const { publishedProperties, language, setLanguage, t } = useRanas();
@@ -15,6 +22,8 @@ export const Navbar: React.FC = () => {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [openDropdown, setOpenDropdown] = useState<'properties' | 'experiences' | null>(null);
   const navRef = useRef<HTMLDivElement>(null);
+  const menuScopeRef = useRef<HTMLDivElement>(null);
+  useDialog(mobileOpen, menuScopeRef, () => setMobileOpen(false));
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 56);
@@ -41,20 +50,18 @@ export const Navbar: React.FC = () => {
     setOpenDropdown(null);
   }, [location.pathname]);
 
+  // Rotating or resizing to the desktop layout removes the menu button, so close the menu too
   useEffect(() => {
-    if (!mobileOpen) return;
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    return () => {
-      document.body.style.overflow = prev;
-    };
-  }, [mobileOpen]);
+    const desktop = window.matchMedia('(min-width: 1024px)');
+    const onChange = () => desktop.matches && setMobileOpen(false);
+    desktop.addEventListener('change', onChange);
+    return () => desktop.removeEventListener('change', onChange);
+  }, []);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         setOpenDropdown(null);
-        setMobileOpen(false);
       }
     };
     const onClickOutside = (e: MouseEvent) => {
@@ -70,10 +77,28 @@ export const Navbar: React.FC = () => {
     };
   }, []);
 
-  const isTransparent = isHome && !mobileOpen && (heroPinnedActive || !scrolled);
+  // Light text on a clear bar: over the hero, and over the dark open menu
+  const isTransparent = mobileOpen || (isHome && (heroPinnedActive || !scrolled));
+
+  const menuLink = (to: string, label: string, className: string) => {
+    const active = location.pathname === to;
+    return (
+      <motion.div key={to} variants={menuItem}>
+        <Link
+          to={to}
+          aria-current={active ? 'page' : undefined}
+          onClick={() => setMobileOpen(false)}
+          className={`flex items-center min-h-[44px] font-serif ${className} ${active ? 'text-[#C9A978]' : ''}`}
+        >
+          {active && <span className="w-5 h-px bg-[#C9A978] mr-3 shrink-0" aria-hidden="true" />}
+          {label}
+        </Link>
+      </motion.div>
+    );
+  };
 
   return (
-    <>
+    <div ref={menuScopeRef}>
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[120] focus:bg-[#20382F] focus:text-[#F5F0E7] focus:px-4 focus:py-2 focus:text-xs focus:tracking-widest focus:uppercase"
@@ -83,17 +108,17 @@ export const Navbar: React.FC = () => {
 
       <header
         ref={navRef}
-        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ease-out ${
+        className={`fixed top-0 inset-x-0 z-50 pt-[env(safe-area-inset-top)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] transition-colors duration-500 ease-out ${
           isTransparent
             ? 'bg-transparent text-[#F5F0E7] border-b border-[#F5F0E7]/15'
-            : 'bg-[#F5F0E7]/97 backdrop-blur-md text-[#1C1C1C] border-b border-[#DED6C6]'
+            : 'bg-[#F5F0E7] lg:bg-[#F5F0E7]/97 lg:backdrop-blur-md text-[#1C1C1C] border-b border-[#DED6C6]'
         }`}
       >
         <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-12 h-[68px] sm:h-[72px] md:h-20 flex items-center justify-between gap-3 sm:gap-5 xl:gap-8">
           {/* Zone 1: Quiet single-line architectural wordmark */}
           <Link
             to="/"
-            className="font-serif text-[17px] sm:text-[21px] md:text-[23px] tracking-[0.14em] sm:tracking-[0.2em] xl:tracking-[0.22em] font-medium whitespace-nowrap shrink-0"
+            className="font-serif text-[17px] sm:text-[21px] md:text-[23px] tracking-[0.14em] sm:tracking-[0.2em] xl:tracking-[0.22em] font-medium whitespace-nowrap shrink-0 min-h-[44px] inline-flex items-center"
           >
             RANAS STAY
           </Link>
@@ -291,89 +316,105 @@ export const Navbar: React.FC = () => {
               onClick={() => setMobileOpen(!mobileOpen)}
               aria-label={mobileOpen ? t.nav.menuClose : t.nav.menuOpen}
               aria-expanded={mobileOpen}
-              className="lg:hidden min-w-[44px] min-h-[44px] -mr-2 inline-flex items-center justify-center cursor-pointer"
+              aria-controls="mobile-menu"
+              className="lg:hidden relative w-11 h-11 -mr-2 cursor-pointer"
             >
-              {mobileOpen ? <X className="w-6 h-6 stroke-[1.4]" /> : <Menu className="w-6 h-6 stroke-[1.4]" />}
+              {/* Two lines that cross into a close icon */}
+              {['-translate-y-[4px]', 'translate-y-[4px]'].map((rest, i) => (
+                <span
+                  key={rest}
+                  aria-hidden="true"
+                  className={`absolute left-2.5 right-2.5 top-1/2 h-[1.5px] bg-current transition-transform duration-300 ease-out ${
+                    mobileOpen ? (i === 0 ? 'rotate-45' : '-rotate-45') : rest
+                  }`}
+                />
+              ))}
             </button>
           </div>
         </div>
       </header>
 
-      {/* Full-screen Animated Mobile Menu */}
+      {/* Full-screen animated mobile menu; z between the WhatsApp button and the header */}
       <AnimatePresence>
         {mobileOpen && (
           <motion.div
-            initial={{ opacity: 0, clipPath: 'inset(0 0 100% 0)' }}
-            animate={{ opacity: 1, clipPath: 'inset(0 0 0% 0)' }}
-            exit={{ opacity: 0, clipPath: 'inset(0 0 100% 0)' }}
+            id="mobile-menu"
+            initial={{ clipPath: 'inset(0% 0% 100% 0%)' }}
+            animate={{ clipPath: 'inset(0% 0% 0% 0%)' }}
+            exit={{ clipPath: 'inset(0% 0% 100% 0%)' }}
             transition={{ duration: 0.45, ease: [0.76, 0, 0.24, 1] }}
-            className="fixed inset-0 z-40 bg-[#152620] text-[#F5F0E7] pt-24 pb-[max(2.5rem,env(safe-area-inset-bottom))] px-5 sm:px-8 overflow-y-auto flex flex-col justify-between"
+            className="lg:hidden fixed inset-0 z-[45] bg-[#152620] text-[#F5F0E7] pt-[calc(5.5rem+env(safe-area-inset-top))] pb-[max(1.5rem,env(safe-area-inset-bottom))] px-6 sm:px-10 overflow-y-auto overscroll-contain"
             role="dialog"
             aria-modal="true"
             aria-label="Mobile navigation"
           >
-            <div className="space-y-7">
-              <div className="border-b border-[#F5F0E7]/12 pb-5">
-                <Link to="/" className="block font-serif text-3xl sm:text-4xl font-normal py-1.5">
-                  {t.nav.home}
-                </Link>
-              </div>
+            <motion.nav
+              aria-label="Mobile"
+              variants={menuList}
+              initial="closed"
+              animate="open"
+              className="min-h-full flex flex-col justify-between gap-6"
+            >
+              <div className="space-y-4">
+                <div className="border-b border-[#F5F0E7]/12 pb-3">
+                  {menuLink('/', t.nav.home, 'text-[2rem] sm:text-4xl')}
+                  {menuLink('/properties', t.nav.properties, 'text-[2rem] sm:text-4xl')}
+                  <div className="pl-4 ml-1 border-l border-[#C9A978]/35">
+                    {publishedProperties.map((prop) =>
+                      menuLink(
+                        `/properties/${prop.slug}`,
+                        prop.displayName,
+                        'text-lg sm:text-xl text-[#F5F0E7]/85'
+                      )
+                    )}
+                  </div>
+                </div>
 
-              <div className="border-b border-[#F5F0E7]/12 pb-5 space-y-2">
-                <p className="text-[10px] tracking-[0.24em] uppercase text-[#C9A978]">
-                  {t.nav.properties}
-                </p>
-                <Link to="/properties" className="block font-serif text-2xl py-1">
-                  {t.nav.allProperties}
-                </Link>
-                {publishedProperties.map((prop) => (
+                <div className="border-b border-[#F5F0E7]/12 pb-3 grid grid-cols-2 gap-x-5 leading-tight">
+                  {menuLink('/facilities', t.nav.facilities, 'text-xl')}
+                  {menuLink('/gallery', t.nav.gallery, 'text-xl')}
+                  {menuLink('/nearby-attractions', t.nav.nearbyAttractions, 'text-xl')}
+                  {menuLink('/travel-guide', t.nav.travelGuide, 'text-xl')}
+                  {menuLink('/reviews', t.nav.reviews, 'text-xl')}
+                  {menuLink('/contact', t.nav.contact, 'text-xl')}
+                </div>
+
+                <motion.div
+                  variants={menuItem}
+                  className="flex flex-wrap items-center justify-between gap-4"
+                >
                   <Link
-                    key={prop.id}
-                    to={`/properties/${prop.slug}`}
-                    className="block font-serif text-xl text-[#F5F0E7]/85 py-1"
+                    to="/admin"
+                    className="inline-flex items-center min-h-[44px] text-[11px] tracking-[0.2em] uppercase text-[#C9A978]"
                   >
-                    {prop.displayName}
+                    {t.nav.admin}
                   </Link>
-                ))}
+                  <button
+                    type="button"
+                    onClick={() => setLanguage(language === 'en' ? 'ne' : 'en')}
+                    className="min-h-[44px] text-[11px] tracking-[0.16em] uppercase text-[#F5F0E7]/85 underline underline-offset-4 cursor-pointer"
+                  >
+                    {language === 'en' ? 'नेपालीमा हेर्नुहोस्' : 'View in English'}
+                  </button>
+                </motion.div>
               </div>
 
-              <div className="border-b border-[#F5F0E7]/12 pb-5 grid grid-cols-1 sm:grid-cols-2 gap-y-2.5 gap-x-6 text-xl font-serif">
-                <Link to="/facilities" className="py-1">{t.nav.facilities}</Link>
-                <Link to="/nearby-attractions" className="py-1">{t.nav.nearbyAttractions}</Link>
-                <Link to="/reviews" className="py-1">{t.nav.reviews}</Link>
-                <Link to="/gallery" className="py-1">{t.nav.gallery}</Link>
-                <Link to="/travel-guide" className="py-1">{t.nav.travelGuide}</Link>
-                <Link to="/contact" className="py-1">{t.nav.contact}</Link>
-              </div>
-
-              <div className="flex flex-wrap items-center justify-between gap-4">
+              <motion.div variants={menuItem}>
                 <Link
-                  to="/admin"
-                  className="inline-flex items-center min-h-[44px] text-[11px] tracking-[0.2em] uppercase text-[#C9A978]"
+                  to="/booking"
+                  onClick={() => {
+                    trackEvent('book_now_click', { location: 'mobile_menu' });
+                    setMobileOpen(false);
+                  }}
+                  className="flex items-center justify-center w-full min-h-[52px] bg-[#F5F0E7] text-[#152620] text-[11px] tracking-[0.22em] uppercase"
                 >
-                  {t.nav.admin}
+                  {t.nav.bookNow}
                 </Link>
-                <button
-                  type="button"
-                  onClick={() => setLanguage(language === 'en' ? 'ne' : 'en')}
-                  className="min-h-[44px] text-[11px] tracking-[0.16em] uppercase text-[#F5F0E7]/85 underline underline-offset-4 cursor-pointer"
-                >
-                  {language === 'en' ? 'नेपालीमा हेर्नुहोस्' : 'View in English'}
-                </button>
-              </div>
-            </div>
-
-            <div className="pt-8">
-              <Link
-                to="/booking"
-                className="flex items-center justify-center w-full min-h-[48px] bg-[#F5F0E7] text-[#152620] py-4 text-[11px] tracking-[0.22em] uppercase"
-              >
-                {t.nav.bookNow}
-              </Link>
-            </div>
+              </motion.div>
+            </motion.nav>
           </motion.div>
         )}
       </AnimatePresence>
-    </>
+    </div>
   );
 };

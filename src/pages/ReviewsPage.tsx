@@ -2,6 +2,7 @@ import React, { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { Info, Star } from 'lucide-react';
 import { useRanas } from '../context/RanasContext';
+import { EditorialTextReveal } from '../components/motion/MotionPrimitives';
 import { applySeoMeta } from '../services/seo';
 
 export const ReviewsPage: React.FC = () => {
@@ -38,11 +39,11 @@ export const ReviewsPage: React.FC = () => {
           </p>
         </div>
 
-        <div className="divide-y divide-[#DED6C6] border-t border-b border-[#DED6C6]">
+        <EditorialTextReveal className="divide-y divide-[#DED6C6] border-t border-b border-[#DED6C6]">
           {reviews.map((rev) => {
             const prop = publishedProperties.find((p) => p.id === rev.propertyId);
             return (
-              <article key={rev.id} className="py-10 space-y-4">
+              <article key={rev.id} data-reveal className="py-8 md:py-10 space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div className="flex items-center gap-1 text-[#B18B55]" aria-label={`Rating ${rev.rating} out of 5`}>
                     {Array.from({ length: rev.rating }).map((_, i) => (
@@ -65,7 +66,7 @@ export const ReviewsPage: React.FC = () => {
               </article>
             );
           })}
-        </div>
+        </EditorialTextReveal>
       </div>
     </div>
   );
