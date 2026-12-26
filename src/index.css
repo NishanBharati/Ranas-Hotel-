@@ -1,0 +1,159 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ivory: #F5F0E7;
+  --color-ivory-dark: #EAE2D3;
+  --color-ivory-light: #FAF7F2;
+  --color-forest: #20382F;
+  --color-forest-deep: #152620;
+  --color-forest-soft: #2D4E42;
+  --color-gold: #B18B55;
+  --color-gold-light: #C9A978;
+  --color-terracotta: #A15E45;
+  --color-terracotta-deep: #7D4632;
+  --color-charcoal: #1C1C1C;
+  --color-stone-muted: #5C5850;
+  --color-hairline: #DED6C6;
+
+  --font-serif: "Cormorant Garamond", "Noto Sans Devanagari", Georgia, serif;
+  --font-sans: "DM Sans", "Noto Sans Devanagari", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-ne: "Noto Sans Devanagari", "DM Sans", sans-serif;
+}
+
+@layer base {
+  html {
+    background-color: #F5F0E7;
+    color: #1C1C1C;
+    font-family: var(--font-sans);
+    scroll-behavior: auto;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: clip;
+  }
+
+  html[lang="ne"] body {
+    font-family: "Noto Sans Devanagari", "DM Sans", sans-serif;
+  }
+
+  html[lang="ne"] .font-serif {
+    font-family: "Noto Sans Devanagari", "Cormorant Garamond", Georgia, serif;
+  }
+
+  body {
+    overflow-x: clip;
+    background-color: #F5F0E7;
+    color: #1C1C1C;
+    font-feature-settings: "ss01" on, "cv01" on;
+  }
+
+  ::selection {
+    background-color: #20382F;
+    color: #F5F0E7;
+  }
+
+  :focus-visible {
+    outline: 1.5px solid #B18B55;
+    outline-offset: 4px;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.font-editorial {
+  font-family: var(--font-serif);
+  text-wrap: balance;
+}
+
+/* Crisp hairline underline animation on links */
+.nav-link-underline {
+  position: relative;
+}
+.nav-link-underline::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -4px;
+  width: 100%;
+  height: 1px;
+  background-color: currentColor;
+  transform: scaleX(0);
+  transform-origin: right center;
+  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.nav-link-underline:hover::after,
+.nav-link-underline:focus-visible::after,
+.nav-link-underline[data-active="true"]::after {
+  transform: scaleX(1);
+  transform-origin: left center;
+}
+
+/* Refined editorial arrow link */
+.editorial-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding-bottom: 3px;
+  border-bottom: 1px solid currentColor;
+  transition: color 0.3s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.editorial-link svg {
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.editorial-link:hover svg {
+  transform: translateX(4px);
+}
+
+/* Slow, composed museum image zoom */
+.editorial-image-zoom img {
+  transition: transform 1.15s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.editorial-image-zoom:hover img {
+  transform: scale(1.035);
+}
+
+/* Hero vertical hairline scroll cue */
+@keyframes hairlineGlide {
+  0% {
+    transform: translateY(-100%);
+  }
+  55% {
+    transform: translateY(0%);
+  }
+  100% {
+    transform: translateY(100%);
+  }
+}
+.scroll-hairline-runner {
+  animation: hairlineGlide 2.6s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+
+/* Quiet custom scrollbars for horizontal gallery */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Native date input refinement */
+input[type="date"]::-webkit-calendar-picker-indicator {
+  opacity: 0.45;
+  cursor: pointer;
+}
+input[type="date"]::-webkit-calendar-picker-indicator:hover {
+  opacity: 0.85;
+}
+
+/* Reduced motion compliance */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
